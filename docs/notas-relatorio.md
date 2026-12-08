@@ -1,0 +1,109 @@
+# Notas para Relatório (Tarefa #2 / GUI)
+
+> Documento de trabalho para preencher o relatório. Foco atual: GUI + navegação + dados mock (sem rede).
+
+## Informação do grupo / repositório
+- Repositório GitHub: https://github.com/DARIONZITA/GesKitInfo.git
+- Branches de trabalho: `main`, `Dario`, `paulo` (base comum; cada membro desenvolve na sua branch).
+- Grupo/Nomes/Números/GitHub: **(preencher)**
+
+## Secção 1 - Conquistas (estado atual, GUI/mock)
+| Funcionalidade | Estado | Nota |
+|---|---|---|
+| Registar utilizador | Parcialmente | Ecrã de registo (UI) existe; sem validação/autenticação real. |
+| Log in / out | Parcialmente | Ecrã de login (UI) + navegação para área principal; “Terminar sessão” no perfil volta ao login; sem autenticação real. |
+| Registar pedido de empréstimo | Não implementada | Fluxo do técnico (fora do âmbito das páginas do solicitante atuais). |
+| Levantar equipamento(s) | Parcialmente | Etapa 1 (Ler código) implementada: pedido de permissão de câmara, preview real da câmara (CameraX, sem leitura QR) e introdução manual do código (mock). Etapas 2 (Rever) e 3 (Sucesso) pendentes. |
+| Devolver equipamento(s) | Não implementada | Apenas previsto no fluxo/protótipo. |
+| Lembrete de devolução | Não implementada | Apenas previsto no protótipo (UI futura). |
+| Listar pedidos | Não implementada (placeholder) | Aba “Meus pedidos” criada (tela placeholder). |
+| Ver detalhes de pedido | Não implementada | Pendente. |
+| Registar local | Não implementada | Pendente. |
+| Listar locais | Não implementada | Pendente. |
+| Ver detalhes de local | Não implementada | Pendente. |
+| Repasse de pedido em modo offline | Não implementada | Pendente (aba “Repasses e ajudas” placeholder). |
+| Repasse de pedido em modo online | Não implementada | Pendente. |
+
+> Ajustar esta tabela conforme o que for implementado até à entrega.
+
+## Secção 2 - Desenho da Interface Móvel
+### Notas para escrever
+- Protótipo de referência: `App GesKitInfo` (Figma/React prototype fornecido) — usado para definir fluxos e ecrãs do solicitante.
+- Navegação implementada (solicitante):
+  - `Login` -> (Entrar) -> `Main` (bottom navigation) com 4 abas: **Meus pedidos | Levantar | Repasses e ajudas | Perfil**.
+  - `Login` -> `Registo` -> voltar.
+  - `Perfil` -> “Terminar sessão” -> `Login`.
+- Fluxo “Levantar equipamentos” (protótipo, 3 etapas): 
+  1. **Ler código** (scan QR / código manual) — implementada (UI/mock).
+  2. **Rever pedido** (confirmar equipamentos/responsabilidade) — pendente.
+  3. **Concluído/Sucesso** (comprovativo/resumo) — pendente.
+- Ecrãs implementados até ao momento: Login, Registo, Main com bottom nav, Perfil, Levantar (etapa Scan), placeholders de Pedidos/Levantamento/Repasses e ajudas.
+- Comportamentos não explicitados na especificação (exemplos a confirmar): tema claro forçado para consistência visual; permissão da câmara pedida na UI; preview de câmara real sem leitura QR (mock de leitura por código manual).
+
+### Wireframe / atividade (a incluir no relatório)
+- **(TODO)** Inserir wireframe/diagrama de navegação das atividades/ecrãs.
+
+## Secção 3.4 - Outros Recursos de Projecto relevantes
+- **Dados mock**: `app/src/main/java/ao/co/isptec/aplm/geskitinfo/data/mock/MockData.kt` com dados codificados (utilizador, pedidos, equipamentos, colegas, notificações) para simular servidor.
+- **Modelo de dados (referência)**: `docs/modelo-banco-de-dados.md` (entidades/relacionamentos previstos, incluindo repasse/ajuda e SSID como nome da rede Wi‑Fi).
+- **Tema/UI**: Material 3; tema claro forçado (`darkTheme=false`, `dynamicColor=false`) para consistência na apresentação.
+- **Padrão de arquitetura**: MVVM iniciado (ViewModel + UiState) nas telas onde houve estado (ex.: Login, Pickup/Scan).
+- **Permissões**: `CAMERA` declarada no `AndroidManifest.xml`; pedido de permissão em runtime na etapa de levantamento.
+
+## Secção 5 - Implementação (foco na GUI)
+### Plataforma / linguagem
+- Aplicação Android nativa.
+- Linguagem: **Kotlin**.
+- UI: **Jetpack Compose** (Material 3).
+- Navegação: **Navigation Compose** (`NavHost`).
+- Build: Gradle Kotlin DSL (`build.gradle.kts`), AGP/Kotlin conforme projeto.
+
+### Componentes Android / estrutura
+- `MainActivity` (Activity + `setContent`) como ponto de entrada.
+- `GesKitInfoApp` com `NavHost` para rotas principais (`login`, `register`, `main`).
+- `MainScreen` com `Scaffold` + `NavigationBar` (bottom nav) para as 4 abas do solicitante.
+- Ecrãs Compose: `LoginScreen`, `SignupScreen`, `RequestsScreen`, `PickupScreen`, `TransfersScreen`, `ProfileScreen`.
+
+### Estado / MVVM
+- `LoginViewModel` + `LoginUiState` (estado do formulário de login).
+- `PickupViewModel` + `PickupUiState` (estado do código e permissão da câmara).
+- A UI observa estado com `collectAsStateWithLifecycle()`; eventos da UI chamam métodos do ViewModel.
+- Pedido de permissão da câmara: launcher (`rememberLauncherForActivityResult`) fica na UI (requisito Android) e reporta resultado ao ViewModel.
+
+### Câmara (etapa Scan)
+- CameraX (`camera-core`, `camera-camera2`, `camera-lifecycle`, `camera-view`) para preview real da câmara.
+- Preview exibido com `PreviewView` via `AndroidView` (sem leitura de QR nesta fase).
+- Leitura de QR ficará para integração futura (ex.: ML Kit `ImageAnalysis` sobre a mesma base CameraX).
+
+### Dados / persistência / rede
+- Sem backend/rede nesta entrega (Tarefa #2).
+- Sem persistência local implementada; dados codificados em memória (`MockData`).
+- Sem sockets/GPS/beacons implementados.
+
+### Bibliotecas relevantes
+- Jetpack Compose / Material 3
+- Navigation Compose
+- Lifecycle ViewModel Compose
+- CameraX
+- Material Icons Extended
+
+## Secção 6 - Limitações
+- Não há comunicação com servidor/API (dados mock/hardcoded).
+- Não há autenticação real (login/registo apenas UI/navegação).
+- Não há leitura real de QR (apenas preview da câmara + código manual/simulação).
+- Fluxo “Levantar” incompleto: apenas etapa 1 (Scan) implementada; faltam Rever e Sucesso.
+- Abas “Meus pedidos” e “Repasses e ajudas” são placeholders.
+- Não há persistência (Room/BD local) nem lógica de negócio/validações completas.
+- Sem integração beacon/GPS/Wi‑Fi Direct para repasse offline/online.
+- Testado principalmente por compilação (`compileDebugKotlin`); testes instrumentados/funcionais não documentados.
+
+## Secção 7 - Repositório GitHub
+- https://github.com/DARIONZITA/GesKitInfo.git
+
+## Próximas notas a registar (ir atualizando)
+- [ ] Etapa 2 (Rever pedido) do Levantar.
+- [ ] Etapa 3 (Sucesso) do Levantar.
+- [ ] Tela Meus pedidos (lista + detalhe).
+- [ ] Tela Repasses e ajudas.
+- [ ] Capturas/wireframe para Secção 2.
+- [ ] Nomes/números/GitHub dos membros do grupo.
