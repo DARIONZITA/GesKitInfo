@@ -20,6 +20,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import ao.co.isptec.aplm.geskitinfo.ui.login.LoginScreen
 import ao.co.isptec.aplm.geskitinfo.ui.theme.GesKitInfoTheme
 
 class MainActivity : ComponentActivity() {
@@ -28,7 +29,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GesKitInfoTheme {
-                GesKitInfoApp()
+                LoginScreen()
+                //GesKitInfoApp()
             }
         }
     }
