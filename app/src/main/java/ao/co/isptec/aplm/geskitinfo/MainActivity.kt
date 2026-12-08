@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            GesKitInfoTheme {
+            GesKitInfoTheme(darkTheme = false, dynamicColor = false) {
                 GesKitInfoApp()
             }
         }
@@ -49,7 +49,13 @@ fun GesKitInfoApp() {
             )
         }
         composable("main") {
-            MainScreen()
+            MainScreen(
+                onLogout = {
+                    navController.navigate("login") {
+                        popUpTo("main") { inclusive = true }
+                    }
+                }
+            )
         }
     }
 }

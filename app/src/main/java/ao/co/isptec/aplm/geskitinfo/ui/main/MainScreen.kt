@@ -35,7 +35,9 @@ private enum class MainTab(
 }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(
+    onLogout: () -> Unit = {}
+) {
     var selectedTab by rememberSaveable { mutableStateOf(MainTab.PEDIDOS) }
 
     Scaffold(
@@ -57,7 +59,7 @@ fun MainScreen() {
                 MainTab.PEDIDOS -> RequestsScreen()
                 MainTab.LEVANTAR -> PickupScreen()
                 MainTab.REPASSES_AJUDAS -> TransfersScreen()
-                MainTab.PERFIL -> ProfileScreen()
+                MainTab.PERFIL -> ProfileScreen(onLogout = onLogout)
             }
         }
     }
