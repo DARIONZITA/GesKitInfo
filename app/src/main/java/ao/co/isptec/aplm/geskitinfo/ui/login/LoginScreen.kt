@@ -37,6 +37,7 @@ import ao.co.isptec.aplm.geskitinfo.ui.utls.DividerComTexto
 fun LoginScreen(
     loginViewModel: LoginViewModel = viewModel(),
     onNavigateToRegister: () -> Unit = {},
+    onLoginSuccess: () -> Unit = {},
 ) {
     val uiState by loginViewModel.uiState.collectAsStateWithLifecycle()
 
@@ -184,7 +185,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
-                onClick = loginViewModel::login,
+                onClick = onLoginSuccess,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(
