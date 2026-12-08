@@ -66,11 +66,13 @@
 - `GesKitInfoApp` com `NavHost` para rotas principais (`login`, `register`, `main`).
 - `MainScreen` com `Scaffold` + `NavigationBar` (bottom nav) para as 4 abas do solicitante.
 - Ecrãs Compose: `LoginScreen`, `SignupScreen`, `RequestsScreen`, `PickupScreen`, `TransfersScreen`, `ProfileScreen`.
+- `EquipmentDetailScreen` (`ui/equipment/`) é um ecrã autónomo e reutilizável de detalhe do equipamento (ícone, identificação, aviso de problema e bottom sheet “Reportar problema”), para poder ser aberto a partir de qualquer fluxo (Levantar, Meus pedidos, Repasses). Recebe `nome`, `equipamento` (dados mock, opcional), `problemaReportado` e callbacks `onBack`/`onReportar`.
+- Componentes partilhados de equipamento em `ui/equipment/EquipamentoComponents.kt`: `iconForEquipamento()`, `ProblemTag` e `InfoLinha` (usados pela lista do Levantar e pelo detalhe).
 
 ### Estado / MVVM
 - `LoginViewModel` + `LoginUiState` (estado do formulário de login).
 - `PickupViewModel` + `PickupUiState` (passo do fluxo, código, permissão da câmara, pedido carregado, equipamento em detalhe e problemas reportados).
-- `ProblemaReportado` (tipo + descrição) guardado em `PickupUiState.problemasReportados` (mapa por equipamento), para a lista, o detalhe e o aviso de resumo refletirem o reporte sem lógica de servidor.
+- `ProblemaReportado` (tipo + descrição) é um modelo partilhado em `data/model/` e é guardado em `PickupUiState.problemasReportados` (mapa por equipamento), para a lista, o detalhe e o aviso de resumo refletirem o reporte sem lógica de servidor.
 - A UI observa estado com `collectAsStateWithLifecycle()`; eventos da UI chamam métodos do ViewModel.
 - Pedido de permissão da câmara: launcher (`rememberLauncherForActivityResult`) fica na UI (requisito Android) e reporta resultado ao ViewModel.
 
@@ -95,7 +97,7 @@
 - Não há comunicação com servidor/API (dados mock/hardcoded).
 - Não há autenticação real (login/registo apenas UI/navegação).
 - Não há leitura real de QR (apenas preview da câmara + código manual/simulação).
-- Fluxo “Levantar” incompleto: apenas etapa 1 (Scan) implementada; faltam Rever e Sucesso.
+- Fluxo “Levantar” incompleto: etapas 1 (Ler código), 2 (Rever pedido) e detalhe do equipamento implementadas em UI/mock; falta a etapa 3 (Sucesso).
 - Abas “Meus pedidos” e “Repasses e ajudas” são placeholders.
 - Não há persistência (Room/BD local) nem lógica de negócio/validações completas.
 - Sem integração beacon/GPS/Wi‑Fi Direct para repasse offline/online.
@@ -108,6 +110,7 @@
 - [x] Etapa 2 (Rever pedido) do Levantar.
 - [x] Lista de equipamentos com ícones no Levantar (lista + detalhe).
 - [x] Formulário “Reportar problema” alinhado com o protótipo.
+- [x] Detalhe do equipamento extraído para `ui/equipment/EquipmentDetailScreen.kt` (reutilizável noutros fluxos).
 - [ ] Etapa 3 (Sucesso) do Levantar.
 - [ ] Tela Meus pedidos (lista + detalhe).
 - [ ] Tela Repasses e ajudas.

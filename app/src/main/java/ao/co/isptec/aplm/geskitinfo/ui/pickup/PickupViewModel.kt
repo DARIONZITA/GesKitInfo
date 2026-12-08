@@ -2,6 +2,7 @@ package ao.co.isptec.aplm.geskitinfo.ui.pickup
 
 import androidx.lifecycle.ViewModel
 import ao.co.isptec.aplm.geskitinfo.data.mock.MockData
+import ao.co.isptec.aplm.geskitinfo.data.model.ProblemaReportado
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
