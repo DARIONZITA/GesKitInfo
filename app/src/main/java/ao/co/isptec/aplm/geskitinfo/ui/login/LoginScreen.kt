@@ -16,16 +16,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.Visibility
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.PrimaryDark
@@ -36,12 +35,11 @@ import ao.co.isptec.aplm.geskitinfo.ui.utls.DividerComTexto
 @Preview
 @Composable
 fun LoginScreen(
-    loginViewModel: LoginViewModel = viewModel()
+    loginViewModel: LoginViewModel = viewModel(),
+    onNavigateToRegister: () -> Unit = {},
 ) {
     val uiState by loginViewModel.uiState.collectAsStateWithLifecycle()
-    var passwordVisible by remember {
-        mutableStateOf(false)
-    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -113,9 +111,6 @@ fun LoginScreen(
                         text = "Email institucional"
                     )
                 },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email
-                ),
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("nome@isptec.co.ao") },
                 colors = OutlinedTextFieldDefaults.colors(
@@ -125,6 +120,10 @@ fun LoginScreen(
                     unfocusedBorderColor = TextSecondary,
                     focusedLabelColor = PrimaryDark,
                     unfocusedLabelColor = TextPrimary
+                ),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
                 )
 
             )
@@ -147,19 +146,22 @@ fun LoginScreen(
                     focusedLabelColor = PrimaryDark,
                     unfocusedLabelColor = TextPrimary
                 ),
-                visualTransformation = (if (passwordVisible)
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
+                ),
+                visualTransformation = (if (uiState.passwordVisible)
                     VisualTransformation.None
                 else
                     PasswordVisualTransformation()) as VisualTransformation,
                 modifier = Modifier.fillMaxWidth(),
                 trailingIcon = {
-                    val image = if (passwordVisible)
+                    val image = if (uiState.passwordVisible)
                         Icons.Filled.Visibility
                     else
                         Icons.Filled.VisibilityOff
-                    IconButton(onClick = {
-                        passwordVisible = !passwordVisible;
-                    }) {
+                    IconButton(onClick = loginViewModel::onPasswordVisibleChange
+                    ) {
                         Icon(
                             imageVector = image,
                             contentDescription = "Alternar visibilidade da palavra-passe"
@@ -242,9 +244,7 @@ fun LoginScreen(
                     color = TextSecondary
                 )
                 TextButton(
-                    onClick = {
-                        // Lógica de navegação (ex: navController.navigate("register"))
-                    },
+                    onClick = onNavigateToRegister,
                     contentPadding = PaddingValues(start = 4.dp)
                 ) {
                     Text(

@@ -17,9 +17,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import ao.co.isptec.aplm.geskitinfo.ui.cadastrar.signupScreen
 import ao.co.isptec.aplm.geskitinfo.ui.login.LoginScreen
 import ao.co.isptec.aplm.geskitinfo.ui.theme.GesKitInfoTheme
 
@@ -29,16 +32,40 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GesKitInfoTheme {
-                LoginScreen()
-                //GesKitInfoApp()
+                //LoginScreen()
+                GesKitInfoApp()
             }
         }
     }
 }
 
+@Composable
+fun GesKitInfoApp()
+{
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = "login"
+    ){
+        composable("login"){
+            LoginScreen {
+                navController.navigate("register")
+            }
+        }
+        composable("register"){
+            signupScreen(
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+    }
+}
+
+
 @PreviewScreenSizes
 @Composable
-fun GesKitInfoApp() {
+fun GesKitInfoAppHome() {
+
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
 
     NavigationSuiteScaffold(

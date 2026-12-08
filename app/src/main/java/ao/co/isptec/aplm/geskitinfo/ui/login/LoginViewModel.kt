@@ -15,6 +15,12 @@ class LoginViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(email = email)
     }
 
+    fun onPasswordVisibleChange() {
+        _uiState.value = _uiState.value.copy(
+            passwordVisible = !_uiState.value.passwordVisible
+        )
+    }
+
     fun onPasswordChange(password: String) {
         _uiState.value = _uiState.value.copy(password = password)
     }

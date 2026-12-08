@@ -1,8 +1,11 @@
 package ao.co.isptec.aplm.geskitinfo.ui.login
 
+import android.R
+
 data class LoginUiState(
     val email: String = "",
     val password: String = "",
+    val passwordVisible: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: String? = null
 )
