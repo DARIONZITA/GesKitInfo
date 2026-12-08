@@ -3,7 +3,7 @@ package ao.co.isptec.aplm.geskitinfo.ui.pickup
 import ao.co.isptec.aplm.geskitinfo.data.mock.PedidoMock
 import ao.co.isptec.aplm.geskitinfo.data.model.ProblemaReportado
 
-enum class PickupStep { SCAN, REVIEW, EQUIPMENT_DETAIL }
+enum class PickupStep { SCAN, REVIEW, EQUIPMENT_DETAIL, SUCCESS }
 
 data class PickupUiState(
     val step: PickupStep = PickupStep.SCAN,

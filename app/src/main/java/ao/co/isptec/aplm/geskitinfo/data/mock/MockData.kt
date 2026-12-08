@@ -12,6 +12,9 @@ object MockData {
     const val USER_DEPARTAMENTO = "Engenharia Informática"
     const val USER_PERFIL = "Solicitante"
 
+    // Local onde os equipamentos são levantados e devolvidos
+    const val LOCAL_DEVOLUCAO = "Balcão do DTI · Edifício A, piso 0"
+
     // Exemplos de pedidos (para listas/detalhes)
     val pedidos = listOf(
         PedidoMock("88214056", "AGUARDA", "09/12/2026, 14:30", "16/12/2026, 17:00", "Mário Kiala", listOf("Portátil Dell Latitude 5420", "Carregador USB-C 65 W")),

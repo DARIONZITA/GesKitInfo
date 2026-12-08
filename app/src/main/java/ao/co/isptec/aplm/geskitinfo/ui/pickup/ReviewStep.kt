@@ -248,7 +248,3 @@ internal fun ReviewStep(
         }
     }
 }
-
-private fun formatPedidoId(id: String): String {
-    return if (id.length == 8) "${id.take(4)}-${id.drop(4)}" else id
-}

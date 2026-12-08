@@ -49,7 +49,7 @@ fun PickupScreen(
             problemasReportados = uiState.problemasReportados,
             onBack = pickupViewModel::onVoltarParaScan,
             onCancelar = pickupViewModel::onCancelarLevantamento,
-            onConfirmar = { /* próxima etapa: sucesso */ },
+            onConfirmar = pickupViewModel::onConfirmarLevantamento,
             onEquipamentoClick = pickupViewModel::onAbrirEquipamento
         )
 
@@ -67,5 +67,12 @@ fun PickupScreen(
                 )
             }
         }
+
+        PickupStep.SUCCESS -> SuccessStep(
+            pedido = uiState.pedido,
+            onFechar = pickupViewModel::onFecharSucesso,
+            onVerPedido = { /* próxima etapa: meus pedidos */ },
+            onActivarLembretes = { /* próximos passos: notificações */ }
+        )
     }
 }

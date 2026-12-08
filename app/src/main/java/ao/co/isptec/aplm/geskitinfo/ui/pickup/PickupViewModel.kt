@@ -66,6 +66,15 @@ class PickupViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(step = PickupStep.REVIEW)
     }
 
+    fun onConfirmarLevantamento() {
+        if (_uiState.value.pedido == null) return
+        _uiState.value = _uiState.value.copy(step = PickupStep.SUCCESS)
+    }
+
+    fun onFecharSucesso() {
+        _uiState.value = PickupUiState()
+    }
+
     fun onReportarProblema(nome: String, tipo: String, descricao: String) {
         val atual = _uiState.value.problemasReportados.toMutableMap()
         atual[nome] = ProblemaReportado(tipo = tipo, descricao = descricao)
