@@ -68,6 +68,7 @@
 - Ecrãs Compose: `LoginScreen`, `SignupScreen`, `RequestsScreen`, `PickupScreen`, `TransfersScreen`, `ProfileScreen`.
 - `EquipmentDetailScreen` (`ui/equipment/`) é um ecrã autónomo e reutilizável de detalhe do equipamento (ícone, identificação, aviso de problema e bottom sheet “Reportar problema”), para poder ser aberto a partir de qualquer fluxo (Levantar, Meus pedidos, Repasses). Recebe `nome`, `equipamento` (dados mock, opcional), `problemaReportado` e callbacks `onBack`/`onReportar`.
 - Componentes partilhados de equipamento em `ui/equipment/EquipamentoComponents.kt`: `iconForEquipamento()`, `ProblemTag` e `InfoLinha` (usados pela lista do Levantar e pelo detalhe).
+- Fluxo Levantar organizado por fase em `ui/pickup/`: `PickupScreen.kt` (só orquestra passos e permissão de câmara), `ScanStep.kt` (etapa Ler código + preview CameraX e caixas de câmara), `ReviewStep.kt` (etapa Rever pedido), `PickupStepIndicator.kt` (indicador de passos partilhado), além de `PickupUiState.kt`/`PickupViewModel.kt`.
 
 ### Estado / MVVM
 - `LoginViewModel` + `LoginUiState` (estado do formulário de login).
@@ -111,6 +112,7 @@
 - [x] Lista de equipamentos com ícones no Levantar (lista + detalhe).
 - [x] Formulário “Reportar problema” alinhado com o protótipo.
 - [x] Detalhe do equipamento extraído para `ui/equipment/EquipmentDetailScreen.kt` (reutilizável noutros fluxos).
+- [x] `PickupScreen.kt` dividido por fase (`ScanStep.kt`, `ReviewStep.kt`, `PickupStepIndicator.kt`).
 - [ ] Etapa 3 (Sucesso) do Levantar.
 - [ ] Tela Meus pedidos (lista + detalhe).
 - [ ] Tela Repasses e ajudas.
