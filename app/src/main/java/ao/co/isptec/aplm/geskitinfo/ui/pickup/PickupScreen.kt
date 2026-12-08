@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ao.co.isptec.aplm.geskitinfo.data.mock.MockData
 import ao.co.isptec.aplm.geskitinfo.ui.equipment.EquipmentDetailScreen
+import ao.co.isptec.aplm.geskitinfo.ui.requests.PedidoDetailScreen
 
 @Composable
 fun PickupScreen(
@@ -60,7 +61,7 @@ fun PickupScreen(
                     nome = nome,
                     equipamento = MockData.equipamentos.find { it.nome == nome },
                     problemaReportado = uiState.problemasReportados[nome],
-                    onBack = pickupViewModel::onVoltarParaReview,
+                    onBack = pickupViewModel::onVoltarDoEquipamento,
                     onReportar = { tipo, descricao ->
                         pickupViewModel.onReportarProblema(nome, tipo, descricao)
                     }
@@ -71,8 +72,15 @@ fun PickupScreen(
         PickupStep.SUCCESS -> SuccessStep(
             pedido = uiState.pedido,
             onFechar = pickupViewModel::onFecharSucesso,
-            onVerPedido = { /* próxima etapa: meus pedidos */ },
+            onVerPedido = pickupViewModel::onAbrirPedido,
             onActivarLembretes = { /* próximos passos: notificações */ }
+        )
+
+        PickupStep.PEDIDO_DETAIL -> PedidoDetailScreen(
+            pedido = uiState.pedido,
+            onBack = pickupViewModel::onVoltarDoPedido,
+            problemasReportados = uiState.problemasReportados,
+            onEquipamentoClick = pickupViewModel::onAbrirEquipamento
         )
     }
 }

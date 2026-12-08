@@ -51,6 +51,7 @@ class PickupViewModel : ViewModel() {
             codigo = "",
             pedido = null,
             equipamentoSelecionado = null,
+            equipamentoVoltaPara = PickupStep.REVIEW,
             problemasReportados = emptyMap()
         )
     }
@@ -58,12 +59,22 @@ class PickupViewModel : ViewModel() {
     fun onAbrirEquipamento(nome: String) {
         _uiState.value = _uiState.value.copy(
             step = PickupStep.EQUIPMENT_DETAIL,
-            equipamentoSelecionado = nome
+            equipamentoSelecionado = nome,
+            equipamentoVoltaPara = _uiState.value.step
         )
     }
 
-    fun onVoltarParaReview() {
-        _uiState.value = _uiState.value.copy(step = PickupStep.REVIEW)
+    fun onVoltarDoEquipamento() {
+        _uiState.value = _uiState.value.copy(step = _uiState.value.equipamentoVoltaPara)
+    }
+
+    fun onAbrirPedido() {
+        if (_uiState.value.pedido == null) return
+        _uiState.value = _uiState.value.copy(step = PickupStep.PEDIDO_DETAIL)
+    }
+
+    fun onVoltarDoPedido() {
+        _uiState.value = _uiState.value.copy(step = PickupStep.SUCCESS)
     }
 
     fun onConfirmarLevantamento() {

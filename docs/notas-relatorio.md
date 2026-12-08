@@ -13,7 +13,7 @@
 | Registar utilizador | Parcialmente | Ecrã de registo (UI) existe; sem validação/autenticação real. |
 | Log in / out | Parcialmente | Ecrã de login (UI) + navegação para área principal; “Terminar sessão” no perfil volta ao login; sem autenticação real. |
 | Registar pedido de empréstimo | Não implementada | Fluxo do técnico (fora do âmbito das páginas do solicitante atuais). |
-| Levantar equipamento(s) | Parcialmente | Etapas 1 (Ler código) e 2 (Rever pedido) implementadas em UI/mock: permissão de câmara, preview real (CameraX, sem leitura QR), código manual, resumo do pedido, lista de equipamentos com ícone por tipo (e etiqueta “Problema reportado”), detalhe do equipamento com ícone grande + categoria/série/estado/observações e formulário de reporte de problema igual ao protótipo (grelha 2 colunas de tipos, descrição 300 car., validações). Etapa 3 (Sucesso) implementada (comprovativo com pedido, datas, local e técnico; banner de cuidados; convite a ativar lembretes e botão “Ver o meu pedido”). |
+| Levantar equipamento(s) | Parcialmente | Etapas 1 (Ler código) e 2 (Rever pedido) implementadas em UI/mock: permissão de câmara, preview real (CameraX, sem leitura QR), código manual, resumo do pedido, lista de equipamentos com ícone por tipo (e etiqueta “Problema reportado”), detalhe do equipamento com ícone grande + categoria/série/estado/observações e formulário de reporte de problema igual ao protótipo (grelha 2 colunas de tipos, descrição 300 car., validações). Etapa 3 (Sucesso) implementada (comprovativo com pedido, datas, local e técnico; banner de cuidados; convite a ativar lembretes e botão “Ver o meu pedido”, que abre o detalhe do pedido). |
 | Devolver equipamento(s) | Não implementada | Apenas previsto no fluxo/protótipo. |
 | Lembrete de devolução | Não implementada | Apenas previsto no protótipo (UI futura). |
 | Listar pedidos | Não implementada (placeholder) | Aba “Meus pedidos” criada (tela placeholder). |
@@ -67,9 +67,11 @@
 - `MainScreen` com `Scaffold` + `NavigationBar` (bottom nav) para as 4 abas do solicitante.
 - Ecrãs Compose: `LoginScreen`, `SignupScreen`, `RequestsScreen`, `PickupScreen`, `TransfersScreen`, `ProfileScreen`.
 - `EquipmentDetailScreen` (`ui/equipment/`) é um ecrã autónomo e reutilizável de detalhe do equipamento (ícone, identificação, aviso de problema e bottom sheet “Reportar problema”), para poder ser aberto a partir de qualquer fluxo (Levantar, Meus pedidos, Repasses). Recebe `nome`, `equipamento` (dados mock, opcional), `problemaReportado` e callbacks `onBack`/`onReportar`.
+- `PedidoDetailScreen` (`ui/requests/`) é o ecrã autónomo de detalhe do pedido: código + etiqueta de estado (A aguardar/Pendente/Atrasada/Repassado/Devolvido/Arquivado/Cancelado), aviso de atraso, cartão com registo/técnico/prazo/local e lista de equipamentos com ícones, etiqueta de problema e navegação para o detalhe do equipamento. Recebe `pedido`, `onBack`, `problemasReportados` e `onEquipamentoClick`, para ser reutilizado no Sucesso do levantamento, em Meus pedidos e nos Repasses.
 - Componentes partilhados de equipamento em `ui/equipment/EquipamentoComponents.kt`: `iconForEquipamento()`, `ProblemTag` e `InfoLinha` (usados pela lista do Levantar e pelo detalhe).
 - Fluxo Levantar organizado por fase em `ui/pickup/`: `PickupScreen.kt` (só orquestra passos e permissão de câmara), `ScanStep.kt` (etapa Ler código + preview CameraX e caixas de câmara), `ReviewStep.kt` (etapa Rever pedido), `SuccessStep.kt` (etapa Concluído, com `SuccessHero` e banner de cuidados), `PickupStepIndicator.kt` (indicador de passos partilhado) e `PickupFormat.kt` (`formatPedidoId`), além de `PickupUiState.kt`/`PickupViewModel.kt`.
-- Levantar — **Sucesso**: cabeçalho com fechar e “Levantamento concluído”, indicador no passo 3, herói verde com “Levantamento confirmado” e texto do número de equipamentos, cartão com Pedido/Levantado em/Devolver até/Local de devolução/Técnico, banner azul “Cuidados com os equipamentos”, cartão “Quer um lembrete antes do prazo?” (só UI) e botão fixo “Ver o meu pedido” (destino ainda por ligar). `MockData.LOCAL_DEVOLUCAO` guarda o local de entrega.
+- Levantar — **Sucesso**: cabeçalho com fechar e “Levantamento concluído”, indicador no passo 3, herói verde com “Levantamento confirmado” e texto do número de equipamentos, cartão com Pedido/Levantado em/Devolver até/Local de devolução/Técnico, banner azul “Cuidados com os equipamentos”, cartão “Quer um lembrete antes do prazo?” (só UI) e botão fixo “Ver o meu pedido”, que abre o `PedidoDetailScreen`. `MockData.LOCAL_DEVOLUCAO` guarda o local de entrega.
+- Levantar — **Detalhe do pedido**: aberto a partir do Sucesso (“Ver o meu pedido”); o voltar regressa ao Sucesso e cada equipamento abre o detalhe reutilizável, cujo voltar regressa ao pedido (o passo de origem é guardado em `PickupUiState.equipamentoVoltaPara`).
 
 ### Estado / MVVM
 - `LoginViewModel` + `LoginUiState` (estado do formulário de login).
@@ -99,7 +101,7 @@
 - Não há comunicação com servidor/API (dados mock/hardcoded).
 - Não há autenticação real (login/registo apenas UI/navegação).
 - Não há leitura real de QR (apenas preview da câmara + código manual/simulação).
-- Fluxo “Levantar” completo em UI/mock (etapas 1 Ler código, 2 Rever pedido, detalhe do equipamento e 3 Sucesso); falta ligar “Ver o meu pedido” à página de pedidos e os lembretes às notificações.
+- Fluxo “Levantar” completo em UI/mock (etapas 1 Ler código, 2 Rever pedido, detalhe do equipamento, 3 Sucesso e detalhe do pedido); falta a lista de Meus pedidos e os lembretes ligados às notificações.
 - Abas “Meus pedidos” e “Repasses e ajudas” são placeholders.
 - Não há persistência (Room/BD local) nem lógica de negócio/validações completas.
 - Sem integração beacon/GPS/Wi‑Fi Direct para repasse offline/online.
@@ -115,6 +117,7 @@
 - [x] Detalhe do equipamento extraído para `ui/equipment/EquipmentDetailScreen.kt` (reutilizável noutros fluxos).
 - [x] `PickupScreen.kt` dividido por fase (`ScanStep.kt`, `ReviewStep.kt`, `PickupStepIndicator.kt`).
 - [x] Etapa 3 (Sucesso) do Levantar (`SuccessStep.kt`).
+- [x] `PedidoDetailScreen.kt` autónomo, aberto a partir do Sucesso (e pronto para Meus pedidos/Repasses).
 - [ ] Tela Meus pedidos (lista + detalhe).
 - [ ] Tela Repasses e ajudas.
 - [ ] Capturas/wireframe para Secção 2.
