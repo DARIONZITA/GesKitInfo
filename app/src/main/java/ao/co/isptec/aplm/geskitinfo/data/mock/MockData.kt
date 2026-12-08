@@ -14,6 +14,7 @@ object MockData {
 
     // Exemplos de pedidos (para listas/detalhes)
     val pedidos = listOf(
+        PedidoMock("88214056", "AGUARDA", "09/12/2026, 14:30", "16/12/2026, 17:00", "Mário Kiala", listOf("Portátil Dell Latitude 5420", "Carregador USB-C 65 W")),
         PedidoMock("30561842", "PENDENTE", "30/11/2026, 09:15", "04/12/2026, 17:00", "Mário Kiala", listOf("Projector Epson EB-X51", "Cabo HDMI 3 m"), atrasado = true),
         PedidoMock("71920463", "PENDENTE", "05/12/2026, 08:40", "12/12/2026, 17:00", "Mário Kiala", listOf("Portátil Dell Latitude 5420", "Carregador USB-C 65 W")),
         PedidoMock("62034518", "PENDENTE", "20/11/2026, 10:10", "15/12/2026, 17:00", "Teresa Lukamba", listOf("Portátil HP ProBook 450 G8"), repassado = true),

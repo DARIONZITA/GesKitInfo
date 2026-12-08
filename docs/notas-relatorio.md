@@ -13,7 +13,7 @@
 | Registar utilizador | Parcialmente | Ecrã de registo (UI) existe; sem validação/autenticação real. |
 | Log in / out | Parcialmente | Ecrã de login (UI) + navegação para área principal; “Terminar sessão” no perfil volta ao login; sem autenticação real. |
 | Registar pedido de empréstimo | Não implementada | Fluxo do técnico (fora do âmbito das páginas do solicitante atuais). |
-| Levantar equipamento(s) | Parcialmente | Etapa 1 (Ler código) implementada: pedido de permissão de câmara, preview real da câmara (CameraX, sem leitura QR) e introdução manual do código (mock). Etapas 2 (Rever) e 3 (Sucesso) pendentes. |
+| Levantar equipamento(s) | Parcialmente | Etapas 1 (Ler código) e 2 (Rever pedido) implementadas em UI/mock: permissão de câmara, preview real (CameraX, sem leitura QR), código manual, resumo do pedido, lista de equipamentos com ícone por tipo (e etiqueta “Problema reportado”), detalhe do equipamento com ícone grande + categoria/série/estado/observações e formulário de reporte de problema igual ao protótipo (grelha 2 colunas de tipos, descrição 300 car., validações). Etapa 3 (Sucesso) pendente. |
 | Devolver equipamento(s) | Não implementada | Apenas previsto no fluxo/protótipo. |
 | Lembrete de devolução | Não implementada | Apenas previsto no protótipo (UI futura). |
 | Listar pedidos | Não implementada (placeholder) | Aba “Meus pedidos” criada (tela placeholder). |
@@ -35,9 +35,12 @@
   - `Perfil` -> “Terminar sessão” -> `Login`.
 - Fluxo “Levantar equipamentos” (protótipo, 3 etapas): 
   1. **Ler código** (scan QR / código manual) — implementada (UI/mock).
-  2. **Rever pedido** (confirmar equipamentos/responsabilidade) — pendente.
+  2. **Rever pedido** (confirmar equipamentos/responsabilidade) — implementada (UI/mock).
   3. **Concluído/Sucesso** (comprovativo/resumo) — pendente.
-- Ecrãs implementados até ao momento: Login, Registo, Main com bottom nav, Perfil, Levantar (etapa Scan), placeholders de Pedidos/Levantamento/Repasses e ajudas.
+- Ecrãs implementados até ao momento: Login, Registo, Main com bottom nav, Perfil, Levantar (etapas Ler código, Rever pedido e Detalhe do equipamento), placeholders de Pedidos/Levantamento/Repasses e ajudas.
+- Levantar — **Rever pedido**: cartão com Pedido/Técnico/Registado em; cada equipamento aparece em linha com ícone (computador/projector/cabo/acessório) + código e nº de série, seta de navegação para o detalhe e etiqueta “Problema reportado” quando aplicável; aviso de responsabilidade ao confirmar.
+- Levantar — **Detalhe do equipamento**: ícone grande da categoria no topo, nome e código, aviso do problema (tipo + descrição + autor/hora) e cartão de informação com ícones (Categoria, Número de série, Estado, Observações).
+- Levantar — **Reportar problema** (bottom sheet): igual ao protótipo — tipos em grelha de 2 colunas com radio buttons (Dano físico, Não liga, Ecrã danificado, Bateria fraca, Peça ou acessório em falta, Outro), campo “Descrição” multilinha com contador 0/300, mensagens de validação (“Escolha o tipo de problema.”, “Descreva o problema (mínimo de 10 caracteres).”), botão “Enviar reporte” com ícone e “Cancelar” como ação de texto.
 - Comportamentos não explicitados na especificação (exemplos a confirmar): tema claro forçado para consistência visual; permissão da câmara pedida na UI; preview de câmara real sem leitura QR (mock de leitura por código manual).
 
 ### Wireframe / atividade (a incluir no relatório)
@@ -66,7 +69,8 @@
 
 ### Estado / MVVM
 - `LoginViewModel` + `LoginUiState` (estado do formulário de login).
-- `PickupViewModel` + `PickupUiState` (estado do código e permissão da câmara).
+- `PickupViewModel` + `PickupUiState` (passo do fluxo, código, permissão da câmara, pedido carregado, equipamento em detalhe e problemas reportados).
+- `ProblemaReportado` (tipo + descrição) guardado em `PickupUiState.problemasReportados` (mapa por equipamento), para a lista, o detalhe e o aviso de resumo refletirem o reporte sem lógica de servidor.
 - A UI observa estado com `collectAsStateWithLifecycle()`; eventos da UI chamam métodos do ViewModel.
 - Pedido de permissão da câmara: launcher (`rememberLauncherForActivityResult`) fica na UI (requisito Android) e reporta resultado ao ViewModel.
 
@@ -101,7 +105,9 @@
 - https://github.com/DARIONZITA/GesKitInfo.git
 
 ## Próximas notas a registar (ir atualizando)
-- [ ] Etapa 2 (Rever pedido) do Levantar.
+- [x] Etapa 2 (Rever pedido) do Levantar.
+- [x] Lista de equipamentos com ícones no Levantar (lista + detalhe).
+- [x] Formulário “Reportar problema” alinhado com o protótipo.
 - [ ] Etapa 3 (Sucesso) do Levantar.
 - [ ] Tela Meus pedidos (lista + detalhe).
 - [ ] Tela Repasses e ajudas.

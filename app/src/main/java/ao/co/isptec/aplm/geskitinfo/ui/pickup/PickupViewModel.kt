@@ -1,6 +1,7 @@
 package ao.co.isptec.aplm.geskitinfo.ui.pickup
 
 import androidx.lifecycle.ViewModel
+import ao.co.isptec.aplm.geskitinfo.data.mock.MockData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,10 +26,48 @@ class PickupViewModel : ViewModel() {
     }
 
     fun onSimulateScan() {
-        _uiState.value = _uiState.value.copy(codigo = "3056 1842")
+        _uiState.value = _uiState.value.copy(codigo = "8821 4056")
     }
 
     fun onCameraEnabledChange(enabled: Boolean) {
         _uiState.value = _uiState.value.copy(cameraEnabled = enabled)
+    }
+
+    fun onContinuar() {
+        val digits = _uiState.value.codigo.filter { it.isDigit() }
+        val pedido = MockData.pedidos.find { it.id == digits }
+            ?: MockData.pedidos.first { it.status == "AGUARDA" }
+        _uiState.value = _uiState.value.copy(step = PickupStep.REVIEW, pedido = pedido)
+    }
+
+    fun onVoltarParaScan() {
+        _uiState.value = _uiState.value.copy(step = PickupStep.SCAN)
+    }
+
+    fun onCancelarLevantamento() {
+        _uiState.value = _uiState.value.copy(
+            step = PickupStep.SCAN,
+            codigo = "",
+            pedido = null,
+            equipamentoSelecionado = null,
+            problemasReportados = emptyMap()
+        )
+    }
+
+    fun onAbrirEquipamento(nome: String) {
+        _uiState.value = _uiState.value.copy(
+            step = PickupStep.EQUIPMENT_DETAIL,
+            equipamentoSelecionado = nome
+        )
+    }
+
+    fun onVoltarParaReview() {
+        _uiState.value = _uiState.value.copy(step = PickupStep.REVIEW)
+    }
+
+    fun onReportarProblema(nome: String, tipo: String, descricao: String) {
+        val atual = _uiState.value.problemasReportados.toMutableMap()
+        atual[nome] = ProblemaReportado(tipo = tipo, descricao = descricao)
+        _uiState.value = _uiState.value.copy(problemasReportados = atual)
     }
 }
