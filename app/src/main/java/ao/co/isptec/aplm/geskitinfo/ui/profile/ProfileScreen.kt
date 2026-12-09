@@ -1,6 +1,7 @@
 package ao.co.isptec.aplm.geskitinfo.ui.profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +52,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ao.co.isptec.aplm.geskitinfo.data.mock.MockData
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Error
@@ -61,9 +63,27 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.Surface as SurfaceColor
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
 
+data class ProfilePermissionItem(
+    val icon: ImageVector,
+    val label: String,
+    val estado: String,
+    val estadoColor: Color = TextSecondary,
+    val onClick: (() -> Unit)? = null
+)
+
 @Composable
 fun ProfileScreen(
-    onLogout: () -> Unit = {}
+    onLogout: () -> Unit = {},
+    nome: String = MockData.USER_NOME,
+    email: String = MockData.USER_EMAIL,
+    departamento: String = MockData.USER_DEPARTAMENTO,
+    perfilLabel: String = MockData.USER_PERFIL,
+    badgeText: String = MockData.USER_PERFIL.uppercase(),
+    badgeIcon: ImageVector = Icons.Filled.Person,
+    avatarColor: Color = Primary,
+    showPerfilRow: Boolean = true,
+    permissoesUppercase: Boolean = false,
+    permissoes: List<ProfilePermissionItem>? = null
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
 
@@ -119,11 +139,11 @@ fun ProfileScreen(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(CircleShape)
-                        .background(Primary),
+                        .background(avatarColor),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = iniciais(MockData.USER_NOME),
+                        text = iniciais(nome),
                         color = Color.White,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
@@ -134,33 +154,33 @@ fun ProfileScreen(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = MockData.USER_NOME,
+                        text = nome,
                         style = MaterialTheme.typography.titleLarge,
                         color = TextPrimary
                     )
                     Text(
-                        text = MockData.USER_EMAIL,
+                        text = email,
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = Color(0xFFE3F2FD)
+                        color = Color(0xFFE8F1FA)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Person,
+                                imageVector = badgeIcon,
                                 contentDescription = null,
                                 tint = PrimaryDark,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = MockData.USER_PERFIL.uppercase(),
+                                text = badgeText,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = PrimaryDark,
                                 fontWeight = FontWeight.Bold
@@ -180,23 +200,41 @@ fun ProfileScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, Divider)
             ) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    InfoRow(icon = Icons.Filled.Apartment, label = "Departamento", value = MockData.USER_DEPARTAMENTO)
+                    InfoRow(icon = Icons.Filled.Apartment, label = "Departamento", value = departamento)
                     HorizontalDivider(color = Divider)
-                    InfoRow(icon = Icons.Filled.Mail, label = "Email", value = MockData.USER_EMAIL)
-                    HorizontalDivider(color = Divider)
-                    InfoRow(icon = Icons.Filled.Badge, label = "Perfil", value = MockData.USER_PERFIL)
+                    InfoRow(icon = Icons.Filled.Mail, label = "Email", value = email)
+                    if (showPerfilRow) {
+                        HorizontalDivider(color = Divider)
+                        InfoRow(icon = Icons.Filled.Badge, label = "Perfil", value = perfilLabel)
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                text = "Permissões",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = TextPrimary
-            )
+            if (permissoesUppercase) {
+                Text(
+                    text = "PERMISSÕES",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.8.sp,
+                    color = TextSecondary
+                )
+            } else {
+                Text(
+                    text = "Permissões",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextPrimary
+                )
+            }
             Spacer(modifier = Modifier.height(8.dp))
+
+            val listaPermissoes = permissoes ?: listOf(
+                ProfilePermissionItem(Icons.Filled.PhotoCamera, "Câmara", "Ainda não pedida"),
+                ProfilePermissionItem(Icons.Filled.Notifications, "Notificações", "Ainda não pedida"),
+                ProfilePermissionItem(Icons.Filled.WifiTethering, "Dispositivos\npróximos", "Ainda não pedida")
+            )
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -206,11 +244,18 @@ fun ProfileScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, Divider)
             ) {
                 Column {
-                    PermissaoRow(Icons.Filled.PhotoCamera, "Câmara", "Ainda não pedida")
-                    HorizontalDivider(color = Divider, modifier = Modifier.padding(horizontal = 16.dp))
-                    PermissaoRow(Icons.Filled.Notifications, "Notificações", "Ainda não pedida")
-                    HorizontalDivider(color = Divider, modifier = Modifier.padding(horizontal = 16.dp))
-                    PermissaoRow(Icons.Filled.WifiTethering, "Dispositivos\npróximos", "Ainda não pedida")
+                    listaPermissoes.forEachIndexed { index, item ->
+                        PermissaoRow(
+                            icon = item.icon,
+                            label = item.label,
+                            estado = item.estado,
+                            estadoColor = item.estadoColor,
+                            onClick = item.onClick
+                        )
+                        if (index < listaPermissoes.lastIndex) {
+                            HorizontalDivider(color = Divider, modifier = Modifier.padding(horizontal = 16.dp))
+                        }
+                    }
                 }
             }
 
@@ -264,10 +309,17 @@ private fun InfoRow(icon: ImageVector, label: String, value: String) {
 }
 
 @Composable
-private fun PermissaoRow(icon: ImageVector, label: String, estado: String) {
+private fun PermissaoRow(
+    icon: ImageVector,
+    label: String,
+    estado: String,
+    estadoColor: Color = TextSecondary,
+    onClick: (() -> Unit)? = null
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -280,7 +332,12 @@ private fun PermissaoRow(icon: ImageVector, label: String, estado: String) {
             Text(text = label, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
         }
         Spacer(modifier = Modifier.width(8.dp))
-        Text(text = estado, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+        Text(
+            text = estado,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (estadoColor != TextSecondary) FontWeight.Medium else FontWeight.Normal,
+            color = estadoColor
+        )
     }
 }
 

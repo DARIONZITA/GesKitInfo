@@ -93,12 +93,18 @@ private fun FiltroChip(label: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 internal fun PedidoCard(
     pedido: PedidoMock,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    solicitanteLabel: String? = null
 ) {
-    val resumo = if (pedido.equipamentos.size > 1) {
+    val equipResumo = if (pedido.equipamentos.size > 1) {
         "${pedido.equipamentos.first()} +${pedido.equipamentos.size - 1}"
     } else {
         pedido.equipamentos.firstOrNull().orEmpty()
+    }
+    val resumo = if (!solicitanteLabel.isNullOrBlank()) {
+        "$solicitanteLabel · $equipResumo"
+    } else {
+        equipResumo
     }
     val dataLabel = if (pedido.status == "PENDENTE") {
         "Devolver até ${pedido.prazo}"

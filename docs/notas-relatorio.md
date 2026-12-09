@@ -12,16 +12,17 @@
 |---|---|---|
 | Registar utilizador | Parcialmente | Ecrã de registo (UI) existe; sem validação/autenticação real. |
 | Log in / out | Parcialmente | Ecrã de login (UI) + navegação para área principal; “Terminar sessão” no perfil volta ao login; sem autenticação real. |
-| Registar pedido de empréstimo | Não implementada | Fluxo do técnico (fora do âmbito das páginas do solicitante atuais). |
+| Registar pedido de empréstimo | Parcialmente | Aba “Novo pedido” do técnico (UI/mock): leitura de etiquetas QR dos equipamentos com CameraX (ou introdução manual por código), lista de equipamentos lidos com detalhe/remoção (`EquipmentDetailScreen`), ecrã com QR/código do pedido a aguardar levantamento (com retroceder, cancelar ou levantar em nome próprio) e comprovativo de levantamento; sem leitura QR real nem backend. |
 | Levantar equipamento(s) | Parcialmente | Etapas 1 (Ler código) e 2 (Rever pedido) implementadas em UI/mock: permissão de câmara, preview real (CameraX, sem leitura QR), código manual, resumo do pedido, lista de equipamentos com ícone por tipo (e etiqueta “Problema reportado”), detalhe do equipamento com ícone grande + categoria/série/estado/observações e formulário de reporte de problema igual ao protótipo (grelha 2 colunas de tipos, descrição 300 car., validações). Etapa 3 (Sucesso) implementada (comprovativo com pedido, datas, local e técnico; banner de cuidados; convite a ativar lembretes e botão “Ver o meu pedido”, que abre o detalhe do pedido). |
+| Receber devolução (técnico) | Parcialmente | Aba “Receber” do técnico (UI/mock): leitura simulada com preview CameraX e código manual de 8 dígitos (`QrCodeEntrySection`), conferência de equipamentos com reporte de avaria (`EquipmentDetailScreen`), indicação de entrega por ajudador em nome do solicitante e confirmação/sucesso. |
 | Devolver equipamento(s) | Parcialmente | Ecrã “Devolver equipamentos” (UI/mock) aberto pelo botão “Devolver” de um pedido pendente: instrução “Mostre este código ao técnico”, local de devolução, código QR mock gerado a partir do nº do pedido, número do pedido, indicador verde “A aguardar leitura pelo técnico…”, cartão “Leve consigo (n)” com ícone e nome de cada equipamento e nota de brilho/responsável atual. Após a leitura simulada (7 s), passa ao estado “Devolução concluída” (herói verde + Pedido/Devolvido em/Recebido por/Equipamentos); sem lógica real de leitura nem alteração do estado do pedido. |
 | Lembrete de devolução | Não implementada | Apenas previsto no protótipo (UI futura). |
-| Listar pedidos | Parcialmente | Aba “Meus pedidos” com dados mock: cabeçalho com contagem e botão de notificações (com contador), cartões por pedido (código, etiqueta de estado à direita, equipamentos, data) e filtros por estado (Todos, A aguardar, Pendentes, Em atraso, Devolvidos, Arquivados); sem pesquisa/ordenação. |
-| Ver detalhes de pedido | Parcialmente | Detalhe do pedido (UI/mock) reutilizável, aberto ao tocar num pedido da lista; cartão único com código/estado à direita e registo em/técnico/levantado em/responsável atual/nº de equipamentos/prazo (com “em atraso”)/local de devolução/devolvido em/recebido por/cancelado em/observações, conforme o estado; avisos de atraso e de repasse; lista de equipamentos (tocar abre o detalhe, onde se reporta problema) e, nos repassados, a “Cadeia de responsabilidade”. Em baixo, nos pedidos pendentes, os botões “Repassar” e “Devolver”, como no protótipo. |
+| Listar pedidos | Parcialmente | Aba “Meus pedidos” (solicitante) e aba “Pedidos” (técnico) com dados mock: filtros por estado, pesquisa no técnico, cartões por pedido e abertura do detalhe; sem paginação/servidor. |
+| Ver detalhes de pedido | Parcialmente | Detalhe do pedido (UI/mock) reutilizável (`PedidoDetailScreen`), usado pelo solicitante e pelo técnico (com ações de cancelar/ver QR, confirmar devolução ou arquivar, além da nota de ajuda quando devolvido por ajudador). |
 | Centro de notificações | Parcialmente | Ecrã “Notificações” (UI/mock) aberto pelo sino do cabeçalho de Meus pedidos, com lista de avisos mock (lembrete e devolução em atraso, com destaque para os urgentes) e estado vazio. |
-| Registar local | Não implementada | Pendente. |
-| Listar locais | Não implementada | Pendente. |
-| Ver detalhes de local | Não implementada | Pendente. |
+| Registar local | Parcialmente | Ecrã “Registar local” na aba Locais do técnico (UI/mock): nome do local, alternância entre GPS (botão localização atual mock, latitude/longitude e raio) e WiFi/Beacon (introdução manual de SSID, chips de redes detetadas e lista de redes do local); sem GPS/Wi‑Fi real nem persistência. |
+| Listar locais | Parcialmente | Aba “Locais” do técnico (UI/mock): pesquisa em formato pill, legenda de locais partilhados, lista de locais GPS e WiFi/Beacon com emblema `★ DTI` e FAB `+` para novo registo. |
+| Ver detalhes de local | Parcialmente | Ecrã “Detalhe do local” (UI/mock): título, badges de tipo (`GPS`/`WiFi / Beacon`) e `★ LOCAL DO DTI`, caixa de aviso âmbar para o local do DTI, mapa esquemático claro com pino e círculo de raio, metadados e ação destrutiva “Excluir local” com diálogo de confirmação. |
 | Repasse de pedido em modo offline | Não implementada | Pendente (separador “Repasses” da aba ainda é placeholder). |
 | Repasse de pedido em modo online | Não implementada | Pendente. |
 | Ajuda para devolver (pedir/aceitar) | Parcialmente | Aba “Ajudas” da página Repasses e ajudas (UI/mock): lista de ajudas (para responder, em curso, o que fazer e concluídas), “Rever pedido de ajuda” (detalhe do pedido do colega com prazo/local/equipamentos e ações Recusar/Aceitar) e “Pedir ajuda para devolver” (escolha do pedido e do colega, envio e estado “a aguardar confirmação”); sem lógica real nem alteração do estado do pedido. |
@@ -35,6 +36,13 @@
   - `Login` -> (Entrar) -> `Main` (bottom navigation) com 4 abas: **Meus pedidos | Levantar | Repasses e ajudas | Perfil**.
   - `Login` -> `Registo` -> voltar.
   - `Perfil` -> “Terminar sessão” -> `Login`.
+- Navegação implementada (técnico):
+  - `Login` -> (Técnico -> Entrar) -> `TecnicoMainScreen` (bottom navigation) com 5 abas: **Novo pedido | Receber | Pedidos | Locais | Perfil**.
+  - **Novo pedido**: barra de localização DTI, leitura de etiquetas QR dos equipamentos (CameraX + simulação por toque + código manual), lista `EQUIPAMENTOS LIDOS` com detalhe (`EquipmentDetailScreen`) e remoção, registo com QR/código a aguardar levantamento (retroceder, cancelar ou levantar em nome próprio) e comprovativo final.
+  - **Receber**: fluxo em 3 etapas (`Ler código` com CameraX/código manual `QrCodeEntrySection` → `Conferir` equipamentos com reporte de avaria via `EquipmentDetailScreen` e destaque de ajudador → `Concluído` com `SuccessHero` e acesso ao detalhe do pedido).
+  - **Pedidos**: lista pesquisável e filtrável de pedidos geridos pelo técnico, detalhe reutilizando `PedidoDetailScreen` com ações do técnico (ver QR / cancelar, confirmar devolução, arquivar).
+  - **Locais**: lista pesquisável com badge `★ DTI` e FAB `+`, ecrã `Registar local` (alternância GPS e WiFi/Beacon com SSIDs e chips detetados) e `Detalhe do local` (aviso âmbar para local do DTI, mapa esquemático com pino/raio, metadados e exclusão com confirmação).
+  - **Perfil (Técnico)**: reutiliza `ProfileScreen` com dados de Mário Kiala (DTI), avatar `MK`, badge `TÉCNICO DO DTI`, permissões `Câmara` e `Localização` (`Permitida`/`Recusada`) e `Terminar sessão`.
 - Fluxo “Levantar equipamentos” (protótipo, 3 etapas): 
   1. **Ler código** (scan QR / código manual) — implementada (UI/mock).
   2. **Rever pedido** (confirmar equipamentos/responsabilidade) — implementada (UI/mock).
@@ -54,7 +62,7 @@
 - **(TODO)** Inserir wireframe/diagrama de navegação das atividades/ecrãs.
 
 ## Secção 3.4 - Outros Recursos de Projecto relevantes
-- **Dados mock**: `app/src/main/java/ao/co/isptec/aplm/geskitinfo/data/mock/MockData.kt` com dados codificados (utilizador, pedidos, equipamentos, colegas, notificações) para simular servidor.
+- **Dados mock**: `app/src/main/java/ao/co/isptec/aplm/geskitinfo/data/mock/MockData.kt` com dados codificados (utilizador, técnico, pedidos, equipamentos, colegas, solicitantes, locais GPS/Wi‑Fi, redes detetadas e notificações) para simular servidor.
 - **Modelo de dados (referência)**: `docs/modelo-banco-de-dados.md` (entidades/relacionamentos previstos, incluindo repasse/ajuda e SSID como nome da rede Wi‑Fi).
 - **Tema/UI**: Material 3; tema claro forçado (`darkTheme=false`, `dynamicColor=false`) para consistência na apresentação.
 - **Padrão de arquitetura**: MVVM iniciado (ViewModel + UiState) nas telas onde houve estado (ex.: Login, Pickup/Scan).
@@ -71,7 +79,8 @@
 ### Componentes Android / estrutura
 - `MainActivity` (Activity + `setContent`) como ponto de entrada.
 - `GesKitInfoApp` com `NavHost` para rotas principais (`login`, `register`, `main`).
-- `MainScreen` com `Scaffold` + `NavigationBar` (bottom nav) para as 4 abas do solicitante.
+- `MainScreen` com `Scaffold` + `NavigationBar` (bottom nav) para as 4 abas do solicitante; `TecnicoMainScreen` com `NavigationBar` de 5 abas para o técnico (**Novo pedido**, **Receber**, **Pedidos**, **Locais**, **Perfil**).
+- Páginas do técnico em `ui/tecnico/`: `TecnicoNovoPedidoScreen`, `TecnicoReceberScreen` (reutilizando `QrCodeEntrySection` com CameraX, `StepIndicator`, `EquipmentDetailScreen`, `SuccessHero` e `PedidoDetailScreen`), `TecnicoPedidosScreen`/`TecnicoPedidosViewModel` (reutilizando `PedidoCard`, `PedidosFiltroRow`, `PedidoDetailScreen` e `EquipmentDetailScreen`), `LocaisScreen`/`RegistarLocalScreen`/`LocalDetailScreen`/`LocaisViewModel`, `TecnicoProfileScreen` (reutilizando `ProfileScreen`) e `TecnicoComponents`.
 - Ecrãs Compose: `LoginScreen`, `SignupScreen`, `RequestsScreen`, `PickupScreen`, `ReturnScreen`, `TransfersScreen`, `ProfileScreen`.
 - `EquipmentDetailScreen` (`ui/equipment/`) é um ecrã autónomo e reutilizável de detalhe do equipamento (ícone, identificação, aviso de problema e bottom sheet “Reportar problema”), para poder ser aberto a partir de qualquer fluxo (Levantar, Meus pedidos, Repasses). Recebe `nome`, `equipamento` (dados mock, opcional), `problemaReportado` e callbacks `onBack`/`onReportar`.
 - `ReportarProblemaSheet` (`ui/equipment/ReportarProblemaSheet.kt`) é o formulário de reporte extraído para um composable próprio: tipos em grelha de 2 colunas, descrição com contador/validações e envio. Recebe a lista de `equipamentos` (mostra um seletor quando há mais do que um), `onDismiss` e `onReportar(equipamento, tipo, descrição)`. É usado pelo detalhe do equipamento e pelo detalhe do pedido, ficando pronto para os Repasses.
@@ -125,7 +134,7 @@
 - Centro de notificações apenas apresenta avisos mock; não há notificações push nem leitura/estado “lida”.
 - Aba “Repasses e ajudas”: o separador **Repasses** continua placeholder; o separador **Ajudas** tem apenas UI/mock (pedir e aceitar ajuda não alteram o estado do pedido nem têm servidor/notificações reais).
 - Não há persistência (Room/BD local) nem lógica de negócio/validações completas.
-- Sem integração beacon/GPS/Wi‑Fi Direct para repasse offline/online.
+- Sem integração beacon/GPS/Wi‑Fi Direct para repasse offline/online, nem GPS/scan Wi‑Fi/mapa real nos ecrãs do técnico (`Locais`, `Novo pedido`, `Receber`).
 - Testado principalmente por compilação (`compileDebugKotlin`); testes instrumentados/funcionais não documentados.
 
 ## Secção 7 - Repositório GitHub
@@ -153,6 +162,7 @@
 - [x] Toasts Compose de confirmação (ícone de visto): login (“Sessão iniciada como Solicitante.”), terminar sessão, enviar/aceitar/recusar ajuda, ligar offline, concluir devoluções de ajuda e reportar problema.
 - [x] Navegação de retorno (gesto/botão voltar) corrigida nas páginas internas e nas abas (não sai da app).
 - [x] Separador Repasses (repasse online/offline): réplica das páginas de Ajuda em `ui/repasses/` com responsabilidade transferida ao novo solicitante (passante/receptor), etiqueta REPASSADO (#4A6FA5/#E6EDF6) quando o receptor confirma e ARQUIVADO após devolução, sem “COM AJUDADOR”/lilás; “Repassar” desativado apenas com repasse pendente; textos “Repassar”/“Confirmar levantamento”; receptor vê Devolver/Repassar após confirmar; sem saídas de ajudador no repasse; técnico vê o receptor como solicitante (“Repassado por [Passante]”); timeline repassado→confirmado→devolvido com “Registado” (quem/quando/modo) e cadeia de responsabilidade; cancelamento por ambos até à confirmação do levantamento. Estado apenas mock em sessão (+ exemplo REPASSADO em Meus pedidos).
+- [x] Páginas do Técnico (`TecnicoMainScreen` + `ui/tecnico/`): barra inferior com 5 abas (**Novo pedido**, **Receber**, **Pedidos**, **Locais**, **Perfil**); **Novo pedido** com leitura QR dos equipamentos (CameraX + código manual), lista com detalhe/remoção, QR do pedido a aguardar levantamento (retroceder/cancelar/levantar em meu nome) e comprovativo; **Receber** reutilizando CameraX (`QrCodeEntrySection`), `EquipmentDetailScreen` e `SuccessHero`; **Pedidos** reutilizando lista/filtros e `PedidoDetailScreen` com ações do técnico; **Locais** com pesquisa, `★ DTI`, `Registar local` (GPS + WiFi/Beacon) e `Detalhe do local` (aviso, mapa esquemático, exclusão); **Perfil** reutilizando `ProfileScreen` para Mário Kiala (`TÉCNICO DO DTI`, Câmara e Localização).
 - [ ] Separador Repasses: estado dinâmico partilhado Transfers↔Meus pedidos (hoje só sessão/mock).
 - [ ] Capturas/wireframe para Secção 2.
 - [ ] Nomes/números/GitHub dos membros do grupo.

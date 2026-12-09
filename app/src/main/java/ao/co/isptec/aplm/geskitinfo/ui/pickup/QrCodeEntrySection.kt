@@ -158,7 +158,7 @@ fun QrCodeEntrySection(
 }
 
 @Composable
-private fun CameraPreview(
+internal fun CameraPreview(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current

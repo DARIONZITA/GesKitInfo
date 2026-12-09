@@ -69,7 +69,9 @@ fun PedidoDetailScreen(
     onEquipamentoClick: (String) -> Unit = {},
     onPedirAjuda: () -> Unit = {},
     onRepassar: () -> Unit = {},
-    onDevolver: () -> Unit = {}
+    onDevolver: () -> Unit = {},
+    mostrarAcoesSolicitante: Boolean = true,
+    bottomBarContent: (@Composable () -> Unit)? = null
 ) {
     var mostrarRepassar by remember { mutableStateOf(false) }
     var mostrarDevolver by remember { mutableStateOf(false) }
@@ -121,10 +123,12 @@ fun PedidoDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
+            val solicitanteNome = pedido.solicitante ?: MockData.USER_NOME
+            val solicitanteDept = pedido.solicitanteDepartamento ?: MockData.USER_DEPARTAMENTO
             val responsavelAtual = if (!pedido.responsavel.isNullOrBlank()) {
                 listOfNotNull(pedido.responsavel, pedido.responsavelDepartamento).joinToString(" · ")
             } else {
-                "${MockData.USER_NOME} · ${MockData.USER_DEPARTAMENTO}"
+                "$solicitanteNome · $solicitanteDept"
             }
 
             Card(
@@ -157,19 +161,29 @@ fun PedidoDetailScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     HorizontalDivider(color = Divider)
                     InfoLinha("Registado em", pedido.registadoEm ?: pedido.levantadoEm)
+                    if (!pedido.solicitante.isNullOrBlank()) {
+                        HorizontalDivider(color = Divider)
+                        InfoLinha("Solicitante", listOfNotNull(pedido.solicitante, pedido.solicitanteDepartamento).joinToString(" · "))
+                    }
                     HorizontalDivider(color = Divider)
                     InfoLinha("Técnico que registou", pedido.tecnico)
                     if (pedido.status != "AGUARDA" && pedido.status != "CANCELADO") {
                         HorizontalDivider(color = Divider)
-                        InfoLinha("Levantado em", "${pedido.levantadoEm} · ${MockData.USER_NOME}")
+                        InfoLinha("Levantado em", "${pedido.levantadoEm} · $solicitanteNome")
                     }
-                    if (pedido.status == "PENDENTE") {
+                    if (bottomBarContent != null) {
+            HorizontalDivider(color = Divider)
+            bottomBarContent()
+        } else if (mostrarAcoesSolicitante && pedido.status == "PENDENTE") {
                         HorizontalDivider(color = Divider)
                         InfoLinha("Responsável atual", responsavelAtual)
                     }
                     HorizontalDivider(color = Divider)
                     InfoLinha("Equipamentos", "${pedido.equipamentos.size}")
-                    if (pedido.status == "PENDENTE") {
+                    if (bottomBarContent != null) {
+            HorizontalDivider(color = Divider)
+            bottomBarContent()
+        } else if (mostrarAcoesSolicitante && pedido.status == "PENDENTE") {
                         HorizontalDivider(color = Divider)
                         InfoLinha(
                             "Prazo de devolução",
@@ -187,6 +201,13 @@ fun PedidoDetailScreen(
                     if (pedido.recebidoPor != null) {
                         HorizontalDivider(color = Divider)
                         InfoLinha("Recebido por", pedido.recebidoPor)
+                    }
+                    if (pedido.ajudador != null) {
+                        HorizontalDivider(color = Divider)
+                        InfoLinha(
+                            "Ajuda para devolução",
+                            "Devolvido por ${pedido.ajudador} em nome de $solicitanteNome"
+                        )
                     }
                     if (pedido.canceladoEm != null) {
                         HorizontalDivider(color = Divider)
@@ -298,7 +319,10 @@ fun PedidoDetailScreen(
             }
         }
 
-        if (pedido.status == "PENDENTE") {
+        if (bottomBarContent != null) {
+            HorizontalDivider(color = Divider)
+            bottomBarContent()
+        } else if (mostrarAcoesSolicitante && pedido.status == "PENDENTE") {
             HorizontalDivider(color = Divider)
             Column(
                 modifier = Modifier
