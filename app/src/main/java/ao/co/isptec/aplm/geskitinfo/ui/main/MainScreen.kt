@@ -1,5 +1,6 @@
 package ao.co.isptec.aplm.geskitinfo.ui.main
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
@@ -39,6 +40,10 @@ fun MainScreen(
     onLogout: () -> Unit = {}
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(MainTab.PEDIDOS) }
+
+    BackHandler(enabled = selectedTab != MainTab.PEDIDOS) {
+        selectedTab = MainTab.PEDIDOS
+    }
 
     Scaffold(
         bottomBar = {

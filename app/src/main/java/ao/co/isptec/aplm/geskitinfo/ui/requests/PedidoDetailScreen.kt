@@ -20,7 +20,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.MoveToInbox
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -29,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -292,12 +297,20 @@ fun PedidoDetailScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                OutlinedButton(
+                TextButton(
                     onClick = onPedirAjuda,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
-                    Text("Pedir ajuda")
+                    Icon(
+                        imageVector = Icons.Filled.VolunteerActivism,
+                        contentDescription = null,
+                        tint = Primary
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Pedir ajuda para devolver",
+                        color = Primary
+                    )
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -307,16 +320,34 @@ fun PedidoDetailScreen(
                     OutlinedButton(
                         onClick = onRepassar,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Primary),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Primary)
                     ) {
-                        Text("Repassar")
+                        Icon(
+                            imageVector = Icons.Filled.SwapHoriz,
+                            contentDescription = null,
+                            tint = Primary
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Repassar", color = Primary)
                     }
                     Button(
                         onClick = onDevolver,
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Primary,
+                            contentColor = Color.White
+                        )
                     ) {
-                        Text("Devolver")
+                        Icon(
+                            imageVector = Icons.Filled.MoveToInbox,
+                            contentDescription = null,
+                            tint = Color.White
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Devolver", color = Color.White)
                     }
                 }
             }

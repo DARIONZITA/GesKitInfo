@@ -2,6 +2,7 @@ package ao.co.isptec.aplm.geskitinfo.ui.pickup
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -34,6 +35,16 @@ fun PickupScreen(
             Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
         pickupViewModel.onCameraPermissionResult(granted)
+    }
+
+    BackHandler(enabled = uiState.step != PickupStep.SCAN) {
+        when (uiState.step) {
+            PickupStep.SCAN -> Unit
+            PickupStep.REVIEW -> pickupViewModel.onVoltarParaScan()
+            PickupStep.EQUIPMENT_DETAIL -> pickupViewModel.onVoltarDoEquipamento()
+            PickupStep.SUCCESS -> pickupViewModel.onFecharSucesso()
+            PickupStep.PEDIDO_DETAIL -> pickupViewModel.onVoltarDoPedido()
+        }
     }
 
     when (uiState.step) {

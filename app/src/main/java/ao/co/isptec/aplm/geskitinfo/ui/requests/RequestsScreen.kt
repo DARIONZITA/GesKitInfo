@@ -1,5 +1,6 @@
 package ao.co.isptec.aplm.geskitinfo.ui.requests
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +53,20 @@ fun RequestsScreen(
     val uiState by requestsViewModel.uiState.collectAsStateWithLifecycle()
     val pedidoSelecionado = uiState.pedidoSelecionado
     val equipamentoSelecionado = uiState.equipamentoSelecionado
+
+    BackHandler(
+        enabled = uiState.pedidoEmDevolucao != null ||
+            uiState.notificacoesAbertas ||
+            equipamentoSelecionado != null ||
+            pedidoSelecionado != null
+    ) {
+        when {
+            uiState.pedidoEmDevolucao != null -> requestsViewModel.onFecharDevolucao()
+            uiState.notificacoesAbertas -> requestsViewModel.onFecharNotificacoes()
+            equipamentoSelecionado != null -> requestsViewModel.onVoltarDoEquipamento()
+            pedidoSelecionado != null -> requestsViewModel.onFecharPedido()
+        }
+    }
 
     when {
         uiState.pedidoEmDevolucao != null -> ReturnScreen(
