@@ -37,6 +37,14 @@ class RequestsViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(equipamentoSelecionado = null)
     }
 
+    fun onAbrirNotificacoes() {
+        _uiState.value = _uiState.value.copy(notificacoesAbertas = true)
+    }
+
+    fun onFecharNotificacoes() {
+        _uiState.value = _uiState.value.copy(notificacoesAbertas = false)
+    }
+
     fun onReportarProblema(nome: String, tipo: String, descricao: String) {
         val atual = _uiState.value.problemasReportados.toMutableMap()
         atual[nome] = ProblemaReportado(tipo = tipo, descricao = descricao)

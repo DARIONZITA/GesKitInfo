@@ -26,5 +26,6 @@ data class RequestsUiState(
     val filtro: PedidosFiltro = PedidosFiltro.TODOS,
     val pedidoSelecionado: PedidoMock? = null,
     val equipamentoSelecionado: String? = null,
-    val problemasReportados: Map<String, ProblemaReportado> = emptyMap()
+    val problemasReportados: Map<String, ProblemaReportado> = emptyMap(),
+    val notificacoesAbertas: Boolean = false
 )

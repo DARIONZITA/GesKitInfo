@@ -2,15 +2,24 @@ package ao.co.isptec.aplm.geskitinfo.ui.requests
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +33,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ao.co.isptec.aplm.geskitinfo.data.mock.MockData
 import ao.co.isptec.aplm.geskitinfo.ui.equipment.EquipmentDetailScreen
+import ao.co.isptec.aplm.geskitinfo.ui.notifications.NotificationsScreen
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
+import ao.co.isptec.aplm.geskitinfo.ui.theme.Error
+import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
 
@@ -41,6 +53,11 @@ fun RequestsScreen(
     val equipamentoSelecionado = uiState.equipamentoSelecionado
 
     when {
+        uiState.notificacoesAbertas -> NotificationsScreen(
+            notificacoes = MockData.notificacoes,
+            onBack = requestsViewModel::onFecharNotificacoes
+        )
+
         equipamentoSelecionado != null -> EquipmentDetailScreen(
             nome = equipamentoSelecionado,
             equipamento = MockData.equipamentos.find { it.nome == equipamentoSelecionado },
@@ -67,7 +84,9 @@ fun RequestsScreen(
                     .background(Color.White)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -81,6 +100,11 @@ fun RequestsScreen(
                         text = "${pedidos.size}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    NotificacoesButton(
+                        contagem = MockData.notificacoes.size,
+                        onClick = requestsViewModel::onAbrirNotificacoes
                     )
                 }
                 HorizontalDivider(color = Divider)
@@ -106,6 +130,36 @@ fun RequestsScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Botão de notificações do cabeçalho, com contador de avisos. */
+@Composable
+private fun NotificacoesButton(contagem: Int, onClick: () -> Unit) {
+    Box(contentAlignment = Alignment.Center) {
+        IconButton(onClick = onClick) {
+            Icon(
+                imageVector = Icons.Filled.Notifications,
+                contentDescription = "Notificações",
+                tint = TextPrimary
+            )
+        }
+        if (contagem > 0) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = (-6).dp, y = 6.dp)
+                    .size(16.dp)
+                    .background(Error, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "$contagem",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = OnPrimary
+                )
             }
         }
     }

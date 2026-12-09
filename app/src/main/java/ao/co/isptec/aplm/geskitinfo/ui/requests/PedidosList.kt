@@ -126,12 +126,16 @@ internal fun PedidoCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text = formatPedidoCodigo(pedido.id),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = TextPrimary,
+                        modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     StatusTag(pedido = pedido)
@@ -156,15 +160,16 @@ internal fun PedidoCard(
                     Text(
                         text = dataLabel,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (atrasado) Error else TextSecondary
+                        color = if (atrasado) Error else TextSecondary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(
+                        imageVector = Icons.Filled.ChevronRight,
+                        contentDescription = null,
+                        tint = TextSecondary
                     )
                 }
             }
-            Icon(
-                imageVector = Icons.Filled.ChevronRight,
-                contentDescription = null,
-                tint = TextSecondary
-            )
         }
     }
 }

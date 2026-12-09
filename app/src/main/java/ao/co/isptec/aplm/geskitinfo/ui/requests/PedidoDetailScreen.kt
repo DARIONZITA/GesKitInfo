@@ -3,6 +3,7 @@ package ao.co.isptec.aplm.geskitinfo.ui.requests
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,12 +20,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -53,7 +56,10 @@ fun PedidoDetailScreen(
     pedido: PedidoMock?,
     onBack: () -> Unit,
     problemasReportados: Map<String, ProblemaReportado> = emptyMap(),
-    onEquipamentoClick: (String) -> Unit = {}
+    onEquipamentoClick: (String) -> Unit = {},
+    onReportarProblema: () -> Unit = {},
+    onDevolver: () -> Unit = {},
+    onCancelar: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -151,12 +157,18 @@ fun PedidoDetailScreen(
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                     InfoLinha("Registado em", pedido.levantadoEm)
                     InfoLinha("Técnico que registou", pedido.tecnico)
-                    if (pedido.status == "PENDENTE") {
+                    InfoLinha("Equipamentos", "${pedido.equipamentos.size}")
+                    if (pedido.status == "PENDENTE" || pedido.status == "DEVOLVIDO" || pedido.status == "ARQUIVADO") {
                         InfoLinha("Prazo de devolução", pedido.prazo)
+                    }
+                    if (pedido.status == "PENDENTE" || pedido.status == "AGUARDA" || pedido.status == "DEVOLVIDO") {
                         InfoLinha("Local de devolução", MockData.LOCAL_DEVOLUCAO)
                     }
-                    if (pedido.status == "AGUARDA") {
-                        InfoLinha("Local de devolução", MockData.LOCAL_DEVOLUCAO)
+                    if (pedido.devolvidoEm != null) {
+                        InfoLinha("Devolvido em", pedido.devolvidoEm)
+                    }
+                    if (pedido.observacao != null) {
+                        InfoLinha("Observações", pedido.observacao)
                     }
                 }
             }
@@ -229,6 +241,41 @@ fun PedidoDetailScreen(
                         }
                     }
                 }
+            }
+        }
+
+        HorizontalDivider(color = Divider)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(
+                onClick = onReportarProblema,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Reportar problema")
+            }
+            Button(
+                onClick = when (pedido.status) {
+                    "PENDENTE" -> onDevolver
+                    "AGUARDA" -> onCancelar
+                    else -> onBack
+                },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text(
+                    text = when (pedido.status) {
+                        "PENDENTE" -> "Devolver equipamentos"
+                        "AGUARDA" -> "Cancelar pedido"
+                        else -> "Fechar"
+                    },
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
             }
         }
     }
