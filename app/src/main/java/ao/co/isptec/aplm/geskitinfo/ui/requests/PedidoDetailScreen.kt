@@ -30,10 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,7 +40,6 @@ import ao.co.isptec.aplm.geskitinfo.data.mock.PedidoMock
 import ao.co.isptec.aplm.geskitinfo.data.model.ProblemaReportado
 import ao.co.isptec.aplm.geskitinfo.ui.equipment.InfoLinha
 import ao.co.isptec.aplm.geskitinfo.ui.equipment.ProblemTag
-import ao.co.isptec.aplm.geskitinfo.ui.equipment.ReportarProblemaSheet
 import ao.co.isptec.aplm.geskitinfo.ui.equipment.iconForEquipamento
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
@@ -62,23 +57,9 @@ fun PedidoDetailScreen(
     onBack: () -> Unit,
     problemasReportados: Map<String, ProblemaReportado> = emptyMap(),
     onEquipamentoClick: (String) -> Unit = {},
-    onReportarProblema: (equipamento: String, tipo: String, descricao: String) -> Unit = { _, _, _ -> },
-    onDevolver: () -> Unit = {},
-    onCancelar: () -> Unit = {}
+    onRepassar: () -> Unit = {},
+    onDevolver: () -> Unit = {}
 ) {
-    var mostrarReporte by remember { mutableStateOf(false) }
-
-    if (mostrarReporte && pedido != null) {
-        ReportarProblemaSheet(
-            equipamentos = pedido.equipamentos,
-            onDismiss = { mostrarReporte = false },
-            onReportar = { equipamento, tipo, descricao ->
-                mostrarReporte = false
-                onReportarProblema(equipamento, tipo, descricao)
-            }
-        )
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -125,6 +106,12 @@ fun PedidoDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
+            val responsavelAtual = if (!pedido.responsavel.isNullOrBlank()) {
+                listOfNotNull(pedido.responsavel, pedido.responsavelDepartamento).joinToString(" · ")
+            } else {
+                "${MockData.USER_NOME} · ${MockData.USER_DEPARTAMENTO}"
+            }
+
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -154,22 +141,41 @@ fun PedidoDetailScreen(
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     HorizontalDivider(color = Divider)
-                    InfoLinha("Registado em", pedido.levantadoEm)
+                    InfoLinha("Registado em", pedido.registadoEm ?: pedido.levantadoEm)
                     HorizontalDivider(color = Divider)
                     InfoLinha("Técnico que registou", pedido.tecnico)
+                    if (pedido.status != "AGUARDA" && pedido.status != "CANCELADO") {
+                        HorizontalDivider(color = Divider)
+                        InfoLinha("Levantado em", "${pedido.levantadoEm} · ${MockData.USER_NOME}")
+                    }
+                    if (pedido.status == "PENDENTE") {
+                        HorizontalDivider(color = Divider)
+                        InfoLinha("Responsável atual", responsavelAtual)
+                    }
                     HorizontalDivider(color = Divider)
                     InfoLinha("Equipamentos", "${pedido.equipamentos.size}")
-                    if (pedido.status == "PENDENTE" || pedido.status == "DEVOLVIDO" || pedido.status == "ARQUIVADO") {
+                    if (pedido.status == "PENDENTE") {
                         HorizontalDivider(color = Divider)
-                        InfoLinha("Prazo de devolução", pedido.prazo)
+                        InfoLinha(
+                            "Prazo de devolução",
+                            if (pedido.atrasado) "${pedido.prazo} (em atraso)" else pedido.prazo
+                        )
                     }
-                    if (pedido.status == "PENDENTE" || pedido.status == "AGUARDA" || pedido.status == "DEVOLVIDO") {
+                    if (pedido.status == "PENDENTE" || pedido.status == "AGUARDA") {
                         HorizontalDivider(color = Divider)
                         InfoLinha("Local de devolução", MockData.LOCAL_DEVOLUCAO)
                     }
                     if (pedido.devolvidoEm != null) {
                         HorizontalDivider(color = Divider)
                         InfoLinha("Devolvido em", pedido.devolvidoEm)
+                    }
+                    if (pedido.recebidoPor != null) {
+                        HorizontalDivider(color = Divider)
+                        InfoLinha("Recebido por", pedido.recebidoPor)
+                    }
+                    if (pedido.canceladoEm != null) {
+                        HorizontalDivider(color = Divider)
+                        InfoLinha("Cancelado em", pedido.canceladoEm)
                     }
                     if (pedido.observacao != null) {
                         HorizontalDivider(color = Divider)
@@ -183,6 +189,14 @@ fun PedidoDetailScreen(
                 BannerAviso(
                     titulo = "Devolução em atraso",
                     texto = "Devolva os equipamentos no ${MockData.LOCAL_DEVOLUCAO} o quanto antes."
+                )
+            }
+
+            if (pedido.repassado) {
+                Spacer(modifier = Modifier.height(12.dp))
+                BannerInfo(
+                    texto = "Repassou estes equipamentos. O responsável atual é " +
+                        "${pedido.responsavel ?: "outro utilizador"}."
                 )
             }
 
@@ -255,42 +269,62 @@ fun PedidoDetailScreen(
                     }
                 }
             }
+
+            if (pedido.repassado) {
+                Spacer(modifier = Modifier.height(20.dp))
+                Text(
+                    text = "Cadeia de responsabilidade",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextPrimary
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                CadeiaResponsabilidade(pedido = pedido)
+            }
         }
 
-        HorizontalDivider(color = Divider)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedButton(
-                onClick = { mostrarReporte = true },
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(10.dp)
+        if (pedido.status == "PENDENTE") {
+            HorizontalDivider(color = Divider)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Reportar problema")
-            }
-            Button(
-                onClick = when (pedido.status) {
-                    "PENDENTE" -> onDevolver
-                    "AGUARDA" -> onCancelar
-                    else -> onBack
-                },
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Text(
-                    text = when (pedido.status) {
-                        "PENDENTE" -> "Devolver equipamentos"
-                        "AGUARDA" -> "Cancelar pedido"
-                        else -> "Fechar"
-                    },
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
+                OutlinedButton(
+                    onClick = onRepassar,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Repassar")
+                }
+                Button(
+                    onClick = onDevolver,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Devolver")
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun BannerInfo(texto: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFFE8F1FB), RoundedCornerShape(8.dp))
+            .border(1.dp, Color(0xFFBBDEFB), RoundedCornerShape(8.dp))
+            .padding(12.dp)
+    ) {
+        Text(
+            text = texto,
+            style = MaterialTheme.typography.bodyMedium,
+            color = TextPrimary
+        )
     }
 }
 

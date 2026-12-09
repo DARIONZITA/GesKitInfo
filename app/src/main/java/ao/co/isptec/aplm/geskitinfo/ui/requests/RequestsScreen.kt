@@ -72,8 +72,7 @@ fun RequestsScreen(
             pedido = pedidoSelecionado,
             onBack = requestsViewModel::onFecharPedido,
             problemasReportados = uiState.problemasReportados,
-            onEquipamentoClick = requestsViewModel::onAbrirEquipamento,
-            onReportarProblema = requestsViewModel::onReportarProblema
+            onEquipamentoClick = requestsViewModel::onAbrirEquipamento
         )
 
         else -> {
