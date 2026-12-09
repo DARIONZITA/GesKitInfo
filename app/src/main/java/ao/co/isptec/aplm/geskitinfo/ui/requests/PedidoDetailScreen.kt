@@ -57,6 +57,7 @@ fun PedidoDetailScreen(
     onBack: () -> Unit,
     problemasReportados: Map<String, ProblemaReportado> = emptyMap(),
     onEquipamentoClick: (String) -> Unit = {},
+    onPedirAjuda: () -> Unit = {},
     onRepassar: () -> Unit = {},
     onDevolver: () -> Unit = {}
 ) {
@@ -285,26 +286,38 @@ fun PedidoDetailScreen(
 
         if (pedido.status == "PENDENTE") {
             HorizontalDivider(color = Divider)
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedButton(
-                    onClick = onRepassar,
-                    modifier = Modifier.weight(1f),
+                    onClick = onPedirAjuda,
+                    modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("Repassar")
+                    Text("Pedir ajuda")
                 }
-                Button(
-                    onClick = onDevolver,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Devolver")
+                    OutlinedButton(
+                        onClick = onRepassar,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Repassar")
+                    }
+                    Button(
+                        onClick = onDevolver,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Devolver")
+                    }
                 }
             }
         }

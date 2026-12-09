@@ -34,6 +34,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import ao.co.isptec.aplm.geskitinfo.data.mock.MockData
 import ao.co.isptec.aplm.geskitinfo.ui.equipment.EquipmentDetailScreen
 import ao.co.isptec.aplm.geskitinfo.ui.notifications.NotificationsScreen
+import ao.co.isptec.aplm.geskitinfo.ui.returns.ReturnScreen
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Error
 import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
@@ -53,6 +54,11 @@ fun RequestsScreen(
     val equipamentoSelecionado = uiState.equipamentoSelecionado
 
     when {
+        uiState.pedidoEmDevolucao != null -> ReturnScreen(
+            pedido = uiState.pedidoEmDevolucao,
+            onFechar = requestsViewModel::onFecharDevolucao
+        )
+
         uiState.notificacoesAbertas -> NotificationsScreen(
             notificacoes = MockData.notificacoes,
             onBack = requestsViewModel::onFecharNotificacoes
@@ -72,7 +78,8 @@ fun RequestsScreen(
             pedido = pedidoSelecionado,
             onBack = requestsViewModel::onFecharPedido,
             problemasReportados = uiState.problemasReportados,
-            onEquipamentoClick = requestsViewModel::onAbrirEquipamento
+            onEquipamentoClick = requestsViewModel::onAbrirEquipamento,
+            onDevolver = { requestsViewModel.onDevolver(pedidoSelecionado) }
         )
 
         else -> {

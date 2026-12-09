@@ -37,6 +37,14 @@ class RequestsViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(equipamentoSelecionado = null)
     }
 
+    fun onDevolver(pedido: PedidoMock) {
+        _uiState.value = _uiState.value.copy(pedidoEmDevolucao = pedido)
+    }
+
+    fun onFecharDevolucao() {
+        _uiState.value = _uiState.value.copy(pedidoEmDevolucao = null)
+    }
+
     fun onAbrirNotificacoes() {
         _uiState.value = _uiState.value.copy(notificacoesAbertas = true)
     }
