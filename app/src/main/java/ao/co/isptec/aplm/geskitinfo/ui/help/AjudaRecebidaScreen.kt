@@ -28,6 +28,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,6 +52,7 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
+import ao.co.isptec.aplm.geskitinfo.ui.utls.ConfirmarAcaoDialog
 
 /**
  * "Rever pedido de ajuda": um colega pede ajuda para devolver o pedido dele.
@@ -62,6 +67,7 @@ internal fun AjudaRecebidaScreen(
 ) {
     val pedido = ajuda.pedido
     val solicitante = ajuda.solicitante
+    var mostrarConfirmar by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -225,7 +231,7 @@ internal fun AjudaRecebidaScreen(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Button(
-                        onClick = onAceitar,
+                        onClick = { mostrarConfirmar = true },
                         modifier = Modifier.weight(1.7f),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -238,5 +244,20 @@ internal fun AjudaRecebidaScreen(
                 }
             }
         }
+    }
+
+    if (mostrarConfirmar) {
+        ConfirmarAcaoDialog(
+            titulo = "Aceitar ajuda",
+            mensagem = "Vai ficar responsável por devolver os equipamentos de " +
+                "${solicitante.nome} ao DTI. A responsabilidade do pedido continua do " +
+                "solicitante. Aceita ajudar?",
+            textoConfirmar = "Aceitar",
+            onConfirmar = {
+                mostrarConfirmar = false
+                onAceitar()
+            },
+            onDismiss = { mostrarConfirmar = false }
+        )
     }
 }

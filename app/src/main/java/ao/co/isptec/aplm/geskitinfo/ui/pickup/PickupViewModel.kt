@@ -13,13 +13,7 @@ class PickupViewModel : ViewModel() {
     val uiState: StateFlow<PickupUiState> = _uiState.asStateFlow()
 
     fun onCodigoChange(input: String) {
-        val digits = input.filter { it.isDigit() }.take(8)
-        val formatted = if (digits.length > 4) {
-            digits.take(4) + " " + digits.drop(4)
-        } else {
-            digits
-        }
-        _uiState.value = _uiState.value.copy(codigo = formatted)
+        _uiState.value = _uiState.value.copy(codigo = formatarCodigo8(input))
     }
 
     fun onCameraPermissionResult(granted: Boolean) {

@@ -41,6 +41,7 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.Error
 import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
+import ao.co.isptec.aplm.geskitinfo.ui.utls.mostrarToast
 
 /**
  * Aba "Meus pedidos": lista filtrável por estado, com detalhe do pedido
@@ -50,6 +51,7 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
 fun RequestsScreen(
     requestsViewModel: RequestsViewModel = viewModel()
 ) {
+    val contexto = androidx.compose.ui.platform.LocalContext.current
     val uiState by requestsViewModel.uiState.collectAsStateWithLifecycle()
     val pedidoSelecionado = uiState.pedidoSelecionado
     val equipamentoSelecionado = uiState.equipamentoSelecionado
@@ -85,6 +87,7 @@ fun RequestsScreen(
             problemaReportado = uiState.problemasReportados[equipamentoSelecionado],
             onBack = requestsViewModel::onVoltarDoEquipamento,
             onReportar = { tipo, descricao ->
+                mostrarToast(contexto, "Problema reportado.")
                 requestsViewModel.onReportarProblema(equipamentoSelecionado, tipo, descricao)
             }
         )

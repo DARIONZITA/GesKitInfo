@@ -35,6 +35,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,6 +54,7 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
+import ao.co.isptec.aplm.geskitinfo.ui.utls.ConfirmarAcaoDialog
 
 /**
  * Detalhe de um pedido, mostrado apenas com dados mock.
@@ -66,6 +71,10 @@ fun PedidoDetailScreen(
     onRepassar: () -> Unit = {},
     onDevolver: () -> Unit = {}
 ) {
+    var mostrarRepassar by remember { mutableStateOf(false) }
+    var mostrarDevolver by remember { mutableStateOf(false) }
+    val totalEquipamentos = pedido?.equipamentos?.size ?: 0
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -318,7 +327,7 @@ fun PedidoDetailScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedButton(
-                        onClick = onRepassar,
+                        onClick = { mostrarRepassar = true },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Primary),
@@ -333,7 +342,7 @@ fun PedidoDetailScreen(
                         Text("Repassar", color = Primary)
                     }
                     Button(
-                        onClick = onDevolver,
+                        onClick = { mostrarDevolver = true },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -352,6 +361,34 @@ fun PedidoDetailScreen(
                 }
             }
         }
+    }
+
+    if (mostrarRepassar) {
+        ConfirmarAcaoDialog(
+            titulo = "Repassar equipamentos",
+            mensagem = "Vai escolher um colega para repassar este pedido. " +
+                "O pedido deixa de estar em seu nome.",
+            textoConfirmar = "Repassar",
+            onConfirmar = {
+                mostrarRepassar = false
+                onRepassar()
+            },
+            onDismiss = { mostrarRepassar = false }
+        )
+    }
+
+    if (mostrarDevolver) {
+        ConfirmarAcaoDialog(
+            titulo = "Iniciar devolução",
+            mensagem = "Vai devolver $totalEquipamentos equipamento(s) ao DTI. " +
+                "Vai ser preciso ler o código no local de devolução.",
+            textoConfirmar = "Iniciar",
+            onConfirmar = {
+                mostrarDevolver = false
+                onDevolver()
+            },
+            onDismiss = { mostrarDevolver = false }
+        )
     }
 }
 

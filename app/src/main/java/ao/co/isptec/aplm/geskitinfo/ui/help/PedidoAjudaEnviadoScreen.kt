@@ -1,5 +1,6 @@
 package ao.co.isptec.aplm.geskitinfo.ui.help
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,6 +50,7 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
+import ao.co.isptec.aplm.geskitinfo.ui.utls.ConfirmarSaidaDialog
 
 /** Estado "a aguardar resposta" depois de enviar um pedido de ajuda. */
 @Composable
@@ -53,12 +59,34 @@ internal fun PedidoAjudaEnviadoScreen(
     ajudante: ColegaMock,
     onFechar: () -> Unit
 ) {
+    var showConfirmarSaida by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = !showConfirmarSaida) {
+        showConfirmarSaida = true
+    }
+
+    val tentarFechar = { showConfirmarSaida = true }
+
+    if (showConfirmarSaida) {
+        ConfirmarSaidaDialog(
+            titulo = "Pedido de ajuda em curso",
+            mensagem = "O pedido de ajuda ainda está a aguardar confirmação de ${ajudante.nome}. " +
+                "Se fechar agora, pode retomá-lo mais tarde na aba Ajudas.",
+            textoConfirmar = "Fechar",
+            onConfirmar = {
+                showConfirmarSaida = false
+                onFechar()
+            },
+            onDismiss = { showConfirmarSaida = false }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
     ) {
-        HelpHeader(titulo = "Pedido de ajuda enviado", onVoltar = onFechar, fechar = true)
+        HelpHeader(titulo = "Pedido de ajuda enviado", onVoltar = tentarFechar, fechar = true)
 
         Column(
             modifier = Modifier
@@ -132,7 +160,7 @@ internal fun PedidoAjudaEnviadoScreen(
         HorizontalDivider(color = Divider)
         Surface(shadowElevation = 8.dp, color = Color.White) {
             Button(
-                onClick = onFechar,
+                onClick = tentarFechar,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),

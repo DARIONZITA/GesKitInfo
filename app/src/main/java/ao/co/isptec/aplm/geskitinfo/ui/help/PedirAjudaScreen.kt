@@ -47,6 +47,7 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
+import ao.co.isptec.aplm.geskitinfo.ui.utls.ConfirmarAcaoDialog
 
 /**
  * "Pedir ajuda para devolver": escolhe o pedido em nome do utilizador e o
@@ -61,6 +62,7 @@ internal fun PedirAjudaScreen(
 ) {
     var pedidoSelecionado by remember { mutableStateOf(pedidos.firstOrNull()) }
     var colegaSelecionado by remember { mutableStateOf<ColegaMock?>(null) }
+    var mostrarConfirmar by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -210,13 +212,7 @@ internal fun PedirAjudaScreen(
         HorizontalDivider(color = Divider)
         Surface(shadowElevation = 8.dp, color = Color.White) {
             Button(
-                onClick = {
-                    val pedido = pedidoSelecionado
-                    val colega = colegaSelecionado
-                    if (pedido != null && colega != null) {
-                        onEnviar(pedido, colega)
-                    }
-                },
+                onClick = { mostrarConfirmar = true },
                 enabled = pedidoSelecionado != null && colegaSelecionado != null,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -235,5 +231,23 @@ internal fun PedirAjudaScreen(
                 Text("Enviar pedido de ajuda")
             }
         }
+    }
+
+    val pedidoConfirmado = pedidoSelecionado
+    val colegaConfirmado = colegaSelecionado
+    if (mostrarConfirmar && pedidoConfirmado != null && colegaConfirmado != null) {
+        ConfirmarAcaoDialog(
+            titulo = "Enviar pedido de ajuda",
+            mensagem = "Vai pedir a ${colegaConfirmado.nome} que devolva " +
+                "${pedidoConfirmado.equipamentos.size} equipamento(s) do pedido " +
+                "${formatPedidoId(pedidoConfirmado.id)}. Até ele confirmar, o pedido " +
+                "continua em seu nome.",
+            textoConfirmar = "Enviar",
+            onConfirmar = {
+                mostrarConfirmar = false
+                onEnviar(pedidoConfirmado, colegaConfirmado)
+            },
+            onDismiss = { mostrarConfirmar = false }
+        )
     }
 }

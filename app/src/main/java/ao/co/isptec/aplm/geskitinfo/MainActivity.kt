@@ -4,7 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -12,6 +16,8 @@ import ao.co.isptec.aplm.geskitinfo.ui.cadastrar.signupScreen
 import ao.co.isptec.aplm.geskitinfo.ui.login.LoginScreen
 import ao.co.isptec.aplm.geskitinfo.ui.main.MainScreen
 import ao.co.isptec.aplm.geskitinfo.ui.theme.GesKitInfoTheme
+import ao.co.isptec.aplm.geskitinfo.ui.utls.ToastOverlay
+import ao.co.isptec.aplm.geskitinfo.ui.utls.mostrarToast
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,7 +25,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GesKitInfoTheme(darkTheme = false, dynamicColor = false) {
-                GesKitInfoApp()
+                Box(modifier = Modifier.fillMaxSize()) {
+                    GesKitInfoApp()
+                    ToastOverlay()
+                }
             }
         }
     }
@@ -28,6 +37,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GesKitInfoApp() {
     val navController = rememberNavController()
+    val contexto = LocalContext.current
 
     NavHost(
         navController = navController,
@@ -37,6 +47,7 @@ fun GesKitInfoApp() {
             LoginScreen(
                 onNavigateToRegister = { navController.navigate("register") },
                 onLoginSuccess = {
+                    mostrarToast(contexto, "Sessão iniciada como Solicitante.")
                     navController.navigate("main") {
                         popUpTo("login") { inclusive = true }
                     }
@@ -51,6 +62,7 @@ fun GesKitInfoApp() {
         composable("main") {
             MainScreen(
                 onLogout = {
+                    mostrarToast(contexto, "Sessão terminada.")
                     navController.navigate("login") {
                         popUpTo("main") { inclusive = true }
                     }

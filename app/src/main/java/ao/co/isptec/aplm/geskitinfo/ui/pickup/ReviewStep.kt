@@ -32,6 +32,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,6 +52,7 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
+import ao.co.isptec.aplm.geskitinfo.ui.utls.ConfirmarAcaoDialog
 
 @Composable
 internal fun ReviewStep(
@@ -59,6 +64,9 @@ internal fun ReviewStep(
     onEquipamentoClick: (String) -> Unit
 ) {
     if (pedido == null) return
+
+    var mostrarConfirmar by remember { mutableStateOf(false) }
+    var mostrarCancelar by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -226,14 +234,14 @@ internal fun ReviewStep(
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(
-                        onClick = onCancelar,
+                        onClick = { mostrarCancelar = true },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text("Cancelar")
                     }
                     Button(
-                        onClick = onConfirmar,
+                        onClick = { mostrarConfirmar = true },
                         modifier = Modifier.weight(1.7f),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -246,5 +254,35 @@ internal fun ReviewStep(
                 }
             }
         }
+    }
+
+    if (mostrarConfirmar) {
+        ConfirmarAcaoDialog(
+            titulo = "Confirmar levantamento",
+            mensagem = "Fica responsável por ${pedido.equipamentos.size} equipamento(s) " +
+                "a partir de agora. Confirma o levantamento deste pedido?",
+            textoConfirmar = "Confirmar",
+            onConfirmar = {
+                mostrarConfirmar = false
+                onConfirmar()
+            },
+            onDismiss = { mostrarConfirmar = false }
+        )
+    }
+
+    if (mostrarCancelar) {
+        ConfirmarAcaoDialog(
+            titulo = "Cancelar levantamento",
+            mensagem = "Os equipamentos não serão levantados e o pedido continua como está. " +
+                "Quer cancelar o levantamento?",
+            textoConfirmar = "Cancelar levantamento",
+            textoCancelar = "Voltar",
+            destrutivo = true,
+            onConfirmar = {
+                mostrarCancelar = false
+                onCancelar()
+            },
+            onDismiss = { mostrarCancelar = false }
+        )
     }
 }

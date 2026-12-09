@@ -1,5 +1,6 @@
 package ao.co.isptec.aplm.geskitinfo.ui.returns
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,6 +39,7 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
+import ao.co.isptec.aplm.geskitinfo.ui.utls.ConfirmarSaidaDialog
 import kotlinx.coroutines.delay
 
 /** Tempo (mock) até o técnico simular a leitura do código QR. */
@@ -51,6 +56,7 @@ fun ReturnScreen(
     returnViewModel: ReturnViewModel = viewModel(key = "return-${pedido?.id ?: "none"}")
 ) {
     val uiState by returnViewModel.uiState.collectAsStateWithLifecycle()
+    var showConfirmarSaida by remember { mutableStateOf(false) }
 
     if (pedido == null) {
         LaunchedEffect(Unit) { onFechar() }
@@ -58,6 +64,28 @@ fun ReturnScreen(
     }
 
     val concluida = pedido.status == "DEVOLVIDO" || uiState.devolucaoConfirmada
+    val aguardandoLeitura = !concluida
+
+    BackHandler(enabled = aguardandoLeitura) {
+        showConfirmarSaida = true
+    }
+
+    val tentarFechar = {
+        if (aguardandoLeitura) showConfirmarSaida = true else onFechar()
+    }
+
+    if (showConfirmarSaida) {
+        ConfirmarSaidaDialog(
+            titulo = "A devolução está em curso",
+            mensagem = "A devolução ainda está a aguardar a leitura do código pelo técnico. " +
+                "Se sair agora, a devolução não fica concluída.",
+            onConfirmar = {
+                showConfirmarSaida = false
+                onFechar()
+            },
+            onDismiss = { showConfirmarSaida = false }
+        )
+    }
 
     LaunchedEffect(pedido.id) {
         if (pedido.status == "PENDENTE" && !uiState.devolucaoConfirmada) {
@@ -77,7 +105,7 @@ fun ReturnScreen(
                 .padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onFechar) {
+            IconButton(onClick = tentarFechar) {
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = "Fechar"
@@ -122,7 +150,7 @@ fun ReturnScreen(
                     }
                 } else {
                     OutlinedButton(
-                        onClick = onFechar,
+                        onClick = tentarFechar,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(8.dp),
                         border = BorderStroke(1.dp, Primary),
