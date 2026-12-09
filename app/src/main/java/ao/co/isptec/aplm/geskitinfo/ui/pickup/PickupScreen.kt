@@ -80,7 +80,8 @@ fun PickupScreen(
             pedido = uiState.pedido,
             onBack = pickupViewModel::onVoltarDoPedido,
             problemasReportados = uiState.problemasReportados,
-            onEquipamentoClick = pickupViewModel::onAbrirEquipamento
+            onEquipamentoClick = pickupViewModel::onAbrirEquipamento,
+            onReportarProblema = pickupViewModel::onReportarProblema
         )
     }
 }
