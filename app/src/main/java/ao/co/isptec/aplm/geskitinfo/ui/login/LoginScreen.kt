@@ -1,17 +1,24 @@
 package ao.co.isptec.aplm.geskitinfo.ui.login
 
 import ao.co.isptec.aplm.geskitinfo.R
+import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
+import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
+import ao.co.isptec.aplm.geskitinfo.ui.theme.PrimaryDark
+import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
+import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
+import ao.co.isptec.aplm.geskitinfo.ui.utls.DividerComTexto
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -25,19 +32,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
-import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
-import ao.co.isptec.aplm.geskitinfo.ui.theme.PrimaryDark
-import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
-import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
-import ao.co.isptec.aplm.geskitinfo.ui.utls.DividerComTexto
 
 @Preview
 @Composable
 fun LoginScreen(
     loginViewModel: LoginViewModel = viewModel(),
     onNavigateToRegister: () -> Unit = {},
-    onLoginSuccess: () -> Unit = {},
+    onLoginSuccess: (String) -> Unit = {},
 ) {
     val uiState by loginViewModel.uiState.collectAsStateWithLifecycle()
 
@@ -46,11 +47,9 @@ fun LoginScreen(
             .fillMaxSize()
             .padding(24.dp)
     ) {
-        // Cabeçalho com o logotipo e texto
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Ícone num quadrado com cantos arredondados azuis com o texto "GK"
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = Primary,
@@ -68,7 +67,6 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Título e Subtítulos
             Column {
                 Text(
                     text = "GesKitInfo",
@@ -95,7 +93,6 @@ fun LoginScreen(
                 .weight(1f),
             verticalArrangement = Arrangement.Center
         ) {
-
             Text(
                 text = "Iniciar Sessão",
                 style = MaterialTheme.typography.headlineLarge,
@@ -107,26 +104,13 @@ fun LoginScreen(
             OutlinedTextField(
                 value = uiState.email,
                 onValueChange = loginViewModel::onEmailChange,
-                label = {
-                    Text(
-                        text = "Email institucional"
-                    )
-                },
+                label = { Text("Email institucional") },
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text("nome@isptec.co.ao") },
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedTextColor = TextPrimary,
-                    focusedTextColor = TextPrimary,
-                    focusedBorderColor = PrimaryDark,
-                    unfocusedBorderColor = TextSecondary,
-                    focusedLabelColor = PrimaryDark,
-                    unfocusedLabelColor = TextPrimary
-                ),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email,
                     imeAction = ImeAction.Next
-                )
-
+                ),
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -134,11 +118,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = uiState.password,
                 onValueChange = loginViewModel::onPasswordChange,
-                label = {
-                    Text(
-                        text = "Palavra-passe"
-                    )
-                },
+                label = { Text("Palavra-passe") },
                 colors = OutlinedTextFieldDefaults.colors(
                     unfocusedTextColor = TextPrimary,
                     focusedTextColor = TextPrimary,
@@ -161,31 +141,62 @@ fun LoginScreen(
                         Icons.Filled.Visibility
                     else
                         Icons.Filled.VisibilityOff
-                    IconButton(onClick = loginViewModel::onPasswordVisibleChange
-                    ) {
+                    IconButton(onClick = loginViewModel::onPasswordVisibleChange) {
                         Icon(
                             imageVector = image,
                             contentDescription = "Alternar visibilidade da palavra-passe"
                         )
                     }
-                }
-
-
+                },
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             uiState.errorMessage?.let {
-                Text(
-                    text = it,
-                    color = MaterialTheme.colorScheme.error
-                )
+                Text(text = it, color = MaterialTheme.colorScheme.error)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "Perfil:", color = TextSecondary)
+
+                val solicitanteSelecionado = uiState.perfil == "solicitante"
+                OutlinedButton(
+                    onClick = { loginViewModel.onPerfilChange("solicitante") },
+                    modifier = Modifier.width(100.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (solicitanteSelecionado) Primary else Color.Transparent,
+                        contentColor = if (solicitanteSelecionado) OnPrimary else TextPrimary
+                    ),
+                    border = BorderStroke(1.dp, if (solicitanteSelecionado) Primary else TextSecondary)
+                ) {
+                    Text("Solicitante", style = MaterialTheme.typography.bodySmall)
+                }
+
+                OutlinedButton(
+                    onClick = { loginViewModel.onPerfilChange("tecnico") },
+                    modifier = Modifier.width(100.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (!solicitanteSelecionado) Primary else Color.Transparent,
+                        contentColor = if (!solicitanteSelecionado) OnPrimary else TextPrimary
+                    ),
+                    border = BorderStroke(1.dp, if (!solicitanteSelecionado) Primary else TextSecondary)
+                ) {
+                    Text("Técnico", style = MaterialTheme.typography.bodySmall)
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
-                onClick = onLoginSuccess,
+                onClick = {
+                    if (loginViewModel.login()) onLoginSuccess(uiState.perfil)
+                },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -195,12 +206,9 @@ fun LoginScreen(
             ) {
                 Text("Entrar")
             }
+
             Spacer(modifier = Modifier.height(16.dp))
-            DividerComTexto(
-                texto = "OU",
-                thickness = 2.dp,
-                color = Color.LightGray
-            )
+            DividerComTexto(texto = "OU", thickness = 2.dp, color = Color.LightGray)
 
             Spacer(modifier = Modifier.height(16.dp))
 

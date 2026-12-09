@@ -1,6 +1,5 @@
 package ao.co.isptec.aplm.geskitinfo.ui.login
 
-
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,16 +24,22 @@ class LoginViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(password = password)
     }
 
-    fun login() {
+    fun onPerfilChange(perfil: String) {
+        _uiState.value = _uiState.value.copy(perfil = perfil)
+    }
+
+    /** Valida o formulário (mock). Devolve true se pode avançar para o perfil no estado. */
+    fun login(): Boolean {
         val state = _uiState.value
 
         if (state.email.isBlank() || state.password.isBlank()) {
             _uiState.value = state.copy(
                 errorMessage = "Preencha todos os campos."
             )
-            return
+            return false
         }
 
-        // Aqui será implementada a autenticação.
+        _uiState.value = state.copy(errorMessage = null)
+        return true
     }
-}
+}

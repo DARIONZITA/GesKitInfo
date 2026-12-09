@@ -36,6 +36,8 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
@@ -72,6 +74,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import ao.co.isptec.aplm.geskitinfo.data.mock.ColegaMock
 import ao.co.isptec.aplm.geskitinfo.data.mock.MockData
 import ao.co.isptec.aplm.geskitinfo.data.mock.PedidoMock
 import ao.co.isptec.aplm.geskitinfo.ui.equipment.iconForEquipamento
@@ -79,6 +82,14 @@ import ao.co.isptec.aplm.geskitinfo.ui.utls.ConfirmarAcaoDialog
 import ao.co.isptec.aplm.geskitinfo.ui.utls.ConfirmarSaidaDialog
 import ao.co.isptec.aplm.geskitinfo.ui.help.AjudaRecebidaScreen
 import ao.co.isptec.aplm.geskitinfo.ui.help.HelpActiveScreen
+import ao.co.isptec.aplm.geskitinfo.ui.help.HelpReceiveBackScreen
+import ao.co.isptec.aplm.geskitinfo.ui.help.HelpReceiveQrScreen
+import ao.co.isptec.aplm.geskitinfo.ui.repasses.ConfirmarRepasseScreen
+import ao.co.isptec.aplm.geskitinfo.ui.repasses.RepasseAguardarScreen
+import ao.co.isptec.aplm.geskitinfo.ui.repasses.RepasseAtivoScreen
+import ao.co.isptec.aplm.geskitinfo.ui.repasses.RepasseEscolherColegaScreen
+import ao.co.isptec.aplm.geskitinfo.ui.repasses.RepasseRecebidoScreen
+import ao.co.isptec.aplm.geskitinfo.ui.repasses.ReceberRepasseOfflineScreen
 import ao.co.isptec.aplm.geskitinfo.ui.pickup.QrCodeEntrySection
 import ao.co.isptec.aplm.geskitinfo.ui.pickup.formatarCodigo8
 import ao.co.isptec.aplm.geskitinfo.ui.utls.PermissionRequestScreen
@@ -107,6 +118,10 @@ fun TransfersScreen() {
     var showAjudaOffline by remember { mutableStateOf(false) }
     var helpAccepted by remember { mutableStateOf(false) }
     var ajudaDevolvidaAoSolicitante by remember { mutableStateOf(false) }
+    var devolucaoPendente by remember { mutableStateOf(false) }
+    var showReceberQr by remember { mutableStateOf(false) }
+    var showReceberLista by remember { mutableStateOf(false) }
+    var receberOnline by remember { mutableStateOf(true) }
 
     val pedidosElegiveis = remember {
         MockData.pedidos.filter { it.status == "PENDENTE" }
@@ -132,12 +147,46 @@ fun TransfersScreen() {
     BackHandler(enabled = helpAccepted) {
         helpAccepted = false
     }
+    BackHandler(enabled = showReceberLista) {
+        showReceberLista = false
+    }
+    BackHandler(enabled = showReceberQr) {
+        showReceberQr = false
+    }
+
+    if (showReceberLista) {
+        HelpReceiveBackScreen(
+            ajuda = MockData.ajudaRecebida,
+            modoOnline = receberOnline,
+            onBack = { showReceberLista = false },
+            onConcluir = {
+                showReceberLista = false
+                devolucaoPendente = false
+                ajudaDevolvidaAoSolicitante = true
+            }
+        )
+        return
+    }
+
+    if (showReceberQr) {
+        HelpReceiveQrScreen(
+            ajuda = MockData.ajudaRecebida,
+            onBack = { showReceberQr = false },
+            onContinuar = {
+                showReceberQr = false
+                receberOnline = false
+                showReceberLista = true
+            }
+        )
+        return
+    }
 
     if (helpAccepted) {
         HelpActiveScreen(
             ajuda = MockData.ajudaRecebida,
             onVoltar = { helpAccepted = false },
-            onNaoConsegui = { ajudaDevolvidaAoSolicitante = true }
+            onNaoConsegui = { ajudaDevolvidaAoSolicitante = true },
+            onDevolucaoSolicitanteIniciada = { devolucaoPendente = true }
         )
         return
     }
@@ -274,25 +323,312 @@ fun TransfersScreen() {
                 onReverAjuda = { showAjudaRecebida = true },
                 onAjudarOffline = { showAjudaOffline = true },
                 onAbrirAjudaEmCurso = { helpAccepted = true },
-                mostrarAajudarPaulo = !ajudaDevolvidaAoSolicitante
+                mostrarAajudarPaulo = !ajudaDevolvidaAoSolicitante,
+                mostrarDevolucaoPendente = devolucaoPendente,
+                onReverDevolucao = {
+                    receberOnline = true
+                    showReceberLista = true
+                },
+                onReceberDevolta = { showReceberQr = true }
             )
         }
     }
 }
 
+private enum class RepasseEtapa {
+    LISTA,
+    ESCOLHER_COLEGA,
+    CONFIRMAR,
+    AGUARDAR,
+    RECEBIDO,
+    ATIVO,
+    RECEBER_OFFLINE
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RepassesTab() {
-    Box(
+    val contexto = LocalContext.current
+    val azul = Color(0xFF4A6FA5)
+    val azulFundo = Color(0xFFE6EDF6)
+
+    var etapa by remember { mutableStateOf(RepasseEtapa.LISTA) }
+    var pedidoSelecionado by remember { mutableStateOf<PedidoMock?>(null) }
+    var novoSolicitante by remember { mutableStateOf<ColegaMock?>(null) }
+    var mostrarPicker by remember { mutableStateOf(false) }
+    var pendentes by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var concluidos by remember { mutableStateOf<List<Pair<PedidoMock, String>>>(emptyList()) }
+
+    val pedidosPendentes = remember { MockData.pedidos.filter { it.status == "PENDENTE" } }
+    val elegiveis = pedidosPendentes.filter { it.id !in pendentes }
+
+    when (etapa) {
+        RepasseEtapa.ESCOLHER_COLEGA -> {
+            val pedido = pedidoSelecionado
+            if (pedido != null) {
+                RepasseEscolherColegaScreen(
+                    pedido = pedido,
+                    onBack = { etapa = RepasseEtapa.LISTA },
+                    onSelecionar = { colega ->
+                        novoSolicitante = colega
+                        etapa = RepasseEtapa.CONFIRMAR
+                    }
+                )
+            }
+            return
+        }
+
+        RepasseEtapa.CONFIRMAR -> {
+            val pedido = pedidoSelecionado
+            val solicitante = novoSolicitante
+            if (pedido != null && solicitante != null) {
+                ConfirmarRepasseScreen(
+                    pedido = pedido,
+                    novoSolicitante = solicitante,
+                    onBack = { etapa = RepasseEtapa.ESCOLHER_COLEGA },
+                    onConfirmar = {
+                        pendentes = pendentes + pedido.id
+                        etapa = RepasseEtapa.AGUARDAR
+                    }
+                )
+            }
+            return
+        }
+
+        RepasseEtapa.AGUARDAR -> {
+            val pedido = pedidoSelecionado
+            val solicitante = novoSolicitante
+            if (pedido != null && solicitante != null) {
+                RepasseAguardarScreen(
+                    pedido = pedido,
+                    novoSolicitante = solicitante,
+                    onBack = { etapa = RepasseEtapa.LISTA },
+                    onCancelar = {
+                        pendentes = pendentes - pedido.id
+                        etapa = RepasseEtapa.LISTA
+                        mostrarToast(contexto, "Repasse cancelado.")
+                    },
+                    onSimularConfirmacao = {
+                        pendentes = pendentes - pedido.id
+                        concluidos = concluidos + (pedido to solicitante.nome)
+                        etapa = RepasseEtapa.LISTA
+                        mostrarToast(contexto, "Repasse confirmado por ${solicitante.nome}.")
+                    }
+                )
+            }
+            return
+        }
+
+        RepasseEtapa.RECEBIDO -> {
+            RepasseRecebidoScreen(
+                repasse = MockData.repasseRecebido,
+                onBack = { etapa = RepasseEtapa.LISTA },
+                onConfirmarLevantamento = { etapa = RepasseEtapa.ATIVO },
+                onRecusar = {
+                    etapa = RepasseEtapa.LISTA
+                    mostrarToast(contexto, "Repasse recusado.")
+                }
+            )
+            return
+        }
+
+        RepasseEtapa.ATIVO -> {
+            RepasseAtivoScreen(
+                repasse = MockData.repasseRecebido,
+                onVoltar = { etapa = RepasseEtapa.LISTA },
+                onRepassarDeNovo = {
+                    pedidoSelecionado = MockData.repasseRecebido.pedido
+                    etapa = RepasseEtapa.ESCOLHER_COLEGA
+                }
+            )
+            return
+        }
+
+        RepasseEtapa.RECEBER_OFFLINE -> {
+            ReceberRepasseOfflineScreen(
+                onBack = { etapa = RepasseEtapa.LISTA },
+                onContinuar = { etapa = RepasseEtapa.RECEBIDO }
+            )
+            return
+        }
+
+        RepasseEtapa.LISTA -> Unit
+    }
+
+    if (mostrarPicker) {
+        ModalBottomSheet(
+            onDismissRequest = { mostrarPicker = false },
+            containerColor = Color.White
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = "Que pedido quer repassar?",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                elegiveis.forEach { pedido ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                pedidoSelecionado = pedido
+                                mostrarPicker = false
+                                etapa = RepasseEtapa.ESCOLHER_COLEGA
+                            }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = formatCodigo(pedido.id),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = TextPrimary
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = pedido.equipamentos.joinToString(", "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                        StatusPill(text = pedido.status)
+                    }
+                    HorizontalDivider(color = Divider)
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+        }
+    }
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp)
     ) {
-        Text(
-            text = "A secção de repasses será implementada em seguida.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Icon(
+                imageVector = Icons.Filled.SwapHoriz,
+                contentDescription = null,
+                tint = azul,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "No repasse, a responsabilidade passa para o novo solicitante.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary
+            )
+        }
+
+        SectionTitle("Para responder")
+        ActionCardAjuda(
+            icon = Icons.Filled.SwapHoriz,
+            title = "Repasse recebido",
+            text = "${MockData.repasseRecebido.passante.nome} quer repassar-lhe um pedido.",
+            cta = "Rever repasse",
+            border = azul,
+            background = azulFundo,
+            contentColor = azul,
+            onClick = { etapa = RepasseEtapa.RECEBIDO }
         )
+
+        SectionTitle("O que quer fazer?")
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            Button(
+                onClick = { mostrarPicker = true },
+                enabled = elegiveis.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Primary,
+                    contentColor = Color.White,
+                    disabledContainerColor = Color(0xFFE0E0E0),
+                    disabledContentColor = Color(0xFF9E9E9E)
+                )
+            ) {
+                Icon(Icons.Filled.SwapHoriz, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Repassar")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = when {
+                    elegiveis.isEmpty() && pendentes.isNotEmpty() ->
+                        "Já tem um repasse pendente de confirmação neste pedido."
+                    elegiveis.isEmpty() ->
+                        "Não tem equipamentos em seu nome para repassar."
+                    else ->
+                        "Pode repassar um pedido que esteja em seu nome."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedButton(
+                onClick = { etapa = RepasseEtapa.RECEBER_OFFLINE },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Primary),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Primary)
+            ) {
+                Icon(Icons.Filled.QrCodeScanner, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Receber repasse offline")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Leia o QR/código do passante, sem internet.",
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+        }
+
+        SectionTitle("Concluídas")
+        if (concluidos.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth()
+                    .border(1.dp, Color(0xFFBDBDBD), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Os repasses que fizer ou receber aparecem aqui quando terminarem.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
+            }
+        } else {
+            concluidos.forEachIndexed { index, (pedido, nome) ->
+                AjudaRow(
+                    icon = Icons.Filled.SwapHoriz,
+                    titulo = "Repassou para $nome",
+                    subtitulo = "${formatCodigo(pedido.id)} • Repassado",
+                    tag = "REPASSADO",
+                    tagColor = azul,
+                    tagBg = azulFundo,
+                    onClick = {}
+                )
+                if (index < concluidos.lastIndex) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+            }
+        }
     }
 }
 
@@ -302,7 +638,10 @@ private fun AjudasTab(
     onReverAjuda: () -> Unit,
     onAjudarOffline: () -> Unit,
     onAbrirAjudaEmCurso: () -> Unit,
-    mostrarAajudarPaulo: Boolean = true
+    mostrarAajudarPaulo: Boolean = true,
+    mostrarDevolucaoPendente: Boolean = false,
+    onReverDevolucao: () -> Unit = {},
+    onReceberDevolta: () -> Unit = {}
 ) {
     val roxo = Color(0xFF6A5A9A)
     val roxoFundo = Color(0xFFEEEAF6)
@@ -343,6 +682,20 @@ private fun AjudasTab(
             contentColor = roxoEscuro,
             onClick = onReverAjuda
         )
+
+        if (mostrarDevolucaoPendente) {
+            Spacer(modifier = Modifier.height(12.dp))
+            ActionCardAjuda(
+                icon = Icons.Filled.VolunteerActivism,
+                title = "Devolução de equipamentos",
+                text = "Estão a devolver-lhe 2 equipamentos. Confira a lista e confirme a recepção.",
+                cta = "Rever devolução",
+                border = roxo,
+                background = roxoFundo,
+                contentColor = roxoEscuro,
+                onClick = onReverDevolucao
+            )
+        }
 
         SectionTitle("Em curso")
         if (mostrarAajudarPaulo) {
@@ -410,6 +763,28 @@ private fun AjudasTab(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Sem internet, por WiFi Direct, com o código do colega.",
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedButton(
+                onClick = onReceberDevolta,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Primary),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Primary)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.QrCodeScanner,
+                    contentDescription = null
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Receber de volta")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Leia o QR/código de retorno mostrado pelo ajudador.",
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary,
                 modifier = Modifier.align(Alignment.CenterHorizontally)

@@ -31,6 +31,8 @@ import ao.co.isptec.aplm.geskitinfo.data.mock.PedidoMock
 @Composable
 internal fun StatusTag(pedido: PedidoMock) {
     val (label, fg, bg, icon) = when {
+        pedido.status == "REPASSADO" ->
+            StatusVisual("Repassado", Color(0xFF4A6FA5), Color(0xFFE6EDF6), Icons.Filled.Refresh)
         pedido.atrasado && pedido.status == "PENDENTE" ->
             StatusVisual("Atrasada", Color(0xFFC62828), Color(0xFFFFEBEE), Icons.Filled.Warning)
         pedido.repassado && pedido.status == "PENDENTE" ->

@@ -1,6 +1,10 @@
 package ao.co.isptec.aplm.geskitinfo.ui.help
 
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,6 +50,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,9 +60,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import ao.co.isptec.aplm.geskitinfo.data.mock.AjudaMock
 import ao.co.isptec.aplm.geskitinfo.data.mock.MockData
 import ao.co.isptec.aplm.geskitinfo.ui.equipment.ReportarProblemaSheet
@@ -69,6 +76,8 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Error
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
+import ao.co.isptec.aplm.geskitinfo.ui.pickup.QrCodeEntrySection
+import ao.co.isptec.aplm.geskitinfo.ui.pickup.formatarCodigo8
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
 import ao.co.isptec.aplm.geskitinfo.ui.utls.QrCodeMock
 
@@ -101,7 +110,8 @@ private val MOTIVOS_DEvolucao = listOf(
 internal fun HelpReturnSolicitanteScreen(
     ajuda: AjudaMock,
     onBack: () -> Unit,
-    onConcluir: () -> Unit
+    onConcluir: () -> Unit,
+    onIniciarDevolucao: () -> Unit = {}
 ) {
     val solicitante = ajuda.solicitante
     var etapa by remember { mutableStateOf(EtapaDevolucao.MOTIVO) }
@@ -202,7 +212,10 @@ internal fun HelpReturnSolicitanteScreen(
                 onDescricao = { descricao = it },
                 modo = modo,
                 onModo = { modo = it },
-                onDevolver = { etapa = EtapaDevolucao.QR_ESPERA },
+                onDevolver = {
+                    onIniciarDevolucao()
+                    etapa = EtapaDevolucao.QR_ESPERA
+                },
                 onCancelar = onBack,
                 modifier = Modifier.weight(1f)
             )
@@ -901,3 +914,193 @@ private fun codigoRetorno(pedidoId: String): String {
 
 private fun formatarPedidoHifen(id: String): String =
     if (id.length == 8 && id.all { it.isDigit() }) "${id.take(4)} - ${id.drop(4)}" else id
+
+/**
+ * Ecrã standalone do solicitante: "Receber de volta" (aberto a partir da aba
+ * Ajudas — notificação online ou leitura do QR offline). Reutiliza a lista
+ * [EtapaReceber] e a conclusão [EtapaFimSolicitante] do fluxo do ajudador.
+ */
+@Composable
+internal fun HelpReceiveBackScreen(
+    ajuda: AjudaMock,
+    modoOnline: Boolean,
+    onBack: () -> Unit,
+    onConcluir: () -> Unit
+) {
+    var mostrarConfirmacao by remember { mutableStateOf(false) }
+    var concluido by remember { mutableStateOf(false) }
+    var equipamentoParaReportar by remember { mutableStateOf<String?>(null) }
+    var problemasPorItem by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+
+    BackHandler {
+        when {
+            mostrarConfirmacao -> mostrarConfirmacao = false
+            equipamentoParaReportar != null -> equipamentoParaReportar = null
+            concluido -> onConcluir()
+            else -> onBack()
+        }
+    }
+
+    if (equipamentoParaReportar != null) {
+        ReportarProblemaSheet(
+            equipamentos = ajuda.pedido.equipamentos,
+            equipamentoInicial = equipamentoParaReportar,
+            onDismiss = { equipamentoParaReportar = null },
+            onReportar = { equipamento, tipo, _ ->
+                problemasPorItem = problemasPorItem + (equipamento to tipo)
+                equipamentoParaReportar = null
+            }
+        )
+    }
+
+    if (mostrarConfirmacao) {
+        ConfirmacaoAcaoDialog(
+            titulo = "Confirmar recepção?",
+            texto = "Confirma que recebeu de volta os equipamentos de ${MockData.USER_NOME}?",
+            confirmar = "Confirmar recepção",
+            onConfirmar = {
+                mostrarConfirmacao = false
+                concluido = true
+            },
+            onCancelar = { mostrarConfirmacao = false }
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
+            .background(Color(0xFFF7F7F7))
+    ) {
+        Column(modifier = Modifier.background(Color.White)) {
+            HelpHeader(
+                titulo = if (concluido) "Devolução concluída" else "Receber de volta",
+                onVoltar = { if (concluido) onConcluir() else onBack() }
+            )
+        }
+
+        if (concluido) {
+            EtapaFimSolicitante(
+                ajuda = ajuda,
+                motivo = "Não consegui devolver",
+                modo = if (modoOnline) ModoDevolucaoSolicitante.ONLINE else ModoDevolucaoSolicitante.OFFLINE,
+                onConcluir = onConcluir,
+                modifier = Modifier.weight(1f)
+            )
+        } else {
+            EtapaReceber(
+                ajuda = ajuda,
+                modoOnline = modoOnline,
+                problemasPorItem = problemasPorItem,
+                onReportarItem = { equipamentoParaReportar = it },
+                onConfirmar = { mostrarConfirmacao = true },
+                onRecusar = onBack,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+/**
+ * Leitura do QR/código de retorno pelo solicitante (offline), a partir de
+ * "O que quer fazer? → Receber de volta". Código válido avança para
+ * [HelpReceiveBackScreen] via [onContinuar].
+ */
+@Composable
+internal fun HelpReceiveQrScreen(
+    ajuda: AjudaMock,
+    onBack: () -> Unit,
+    onContinuar: () -> Unit
+) {
+    val contexto = LocalContext.current
+    var codigo by remember { mutableStateOf("") }
+    var cameraEnabled by remember { mutableStateOf(true) }
+    var cameraGranted by remember { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted -> cameraGranted = granted }
+
+    LaunchedEffect(Unit) {
+        cameraGranted = ContextCompat.checkSelfPermission(
+            contexto,
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    BackHandler { onBack() }
+
+    val codigoValido = codigo.filter { it.isDigit() }.length == 8
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
+            .background(Color(0xFFF7F7F7))
+    ) {
+        Column(modifier = Modifier.background(Color.White)) {
+            HelpHeader(titulo = "Receber de volta", onVoltar = onBack)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFF455A64))
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Filled.WifiOff, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = "Modo offline. Leia o QR do retorno, sem servidor.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp)
+        ) {
+            Text(
+                text = "Leia o código de retorno mostrado por ${MockData.USER_NOME} para conferir os equipamentos.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary,
+                lineHeight = 20.sp
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            QrCodeEntrySection(
+                codigo = codigo,
+                onCodigoChange = { codigo = formatarCodigo8(it) },
+                cameraEnabled = cameraEnabled,
+                onCameraEnabledChange = { cameraEnabled = it },
+                cameraGranted = cameraGranted,
+                onAllowCamera = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                manualLabel = "Ou introduza o código de retorno",
+                manualHelper = "8 algarismos, no ecrã do ajudador.",
+                cameraHint = "Aponte para o código QR no ecrã do ajudador"
+            )
+        }
+
+        HorizontalDivider(color = Divider)
+        Surface(color = Color.White) {
+            Box(modifier = Modifier.padding(16.dp)) {
+                Button(
+                    onClick = onContinuar,
+                    enabled = codigoValido,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Primary,
+                        contentColor = Color.White,
+                        disabledContainerColor = Color(0xFFE0E0E0),
+                        disabledContentColor = Color(0xFF9E9E9E)
+                    )
+                ) {
+                    Text("Continuar")
+                }
+            }
+        }
+    }
+}

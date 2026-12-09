@@ -15,6 +15,7 @@ import androidx.navigation.compose.rememberNavController
 import ao.co.isptec.aplm.geskitinfo.ui.cadastrar.signupScreen
 import ao.co.isptec.aplm.geskitinfo.ui.login.LoginScreen
 import ao.co.isptec.aplm.geskitinfo.ui.main.MainScreen
+import ao.co.isptec.aplm.geskitinfo.ui.main.TecnicoMainScreen
 import ao.co.isptec.aplm.geskitinfo.ui.theme.GesKitInfoTheme
 import ao.co.isptec.aplm.geskitinfo.ui.utls.ToastOverlay
 import ao.co.isptec.aplm.geskitinfo.ui.utls.mostrarToast
@@ -46,9 +47,13 @@ fun GesKitInfoApp() {
         composable("login") {
             LoginScreen(
                 onNavigateToRegister = { navController.navigate("register") },
-                onLoginSuccess = {
-                    mostrarToast(contexto, "Sessão iniciada como Solicitante.")
-                    navController.navigate("main") {
+                onLoginSuccess = { perfil ->
+                    val tecnico = perfil == "tecnico"
+                    mostrarToast(
+                        contexto,
+                        if (tecnico) "Sessão iniciada como Técnico." else "Sessão iniciada como Solicitante."
+                    )
+                    navController.navigate(if (tecnico) "tecnico" else "main") {
                         popUpTo("login") { inclusive = true }
                     }
                 }
@@ -65,6 +70,16 @@ fun GesKitInfoApp() {
                     mostrarToast(contexto, "Sessão terminada.")
                     navController.navigate("login") {
                         popUpTo("main") { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable("tecnico") {
+            TecnicoMainScreen(
+                onLogout = {
+                    mostrarToast(contexto, "Sessão terminada.")
+                    navController.navigate("login") {
+                        popUpTo("tecnico") { inclusive = true }
                     }
                 }
             )

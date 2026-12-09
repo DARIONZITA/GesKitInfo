@@ -77,7 +77,8 @@ internal fun HelpActiveScreen(
     ajuda: AjudaMock,
     onVoltar: () -> Unit,
     onDevolver: () -> Unit = {},
-    onNaoConsegui: () -> Unit = {}
+    onNaoConsegui: () -> Unit = {},
+    onDevolucaoSolicitanteIniciada: () -> Unit = {}
 ) {
     val contexto = androidx.compose.ui.platform.LocalContext.current
     val pedido = ajuda.pedido
@@ -110,7 +111,8 @@ internal fun HelpActiveScreen(
                 mostrarToast(contexto, "Devolução ao solicitante concluída.")
                 pagina = null
                 onNaoConsegui()
-            }
+            },
+            onIniciarDevolucao = onDevolucaoSolicitanteIniciada
         )
         return
     }

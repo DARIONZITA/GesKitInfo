@@ -152,6 +152,7 @@
 - [x] `imePadding` nas páginas com campo de código (Scan, ajuda offline, devolução ao solicitante) para o teclado não tapar o campo.
 - [x] Toasts Compose de confirmação (ícone de visto): login (“Sessão iniciada como Solicitante.”), terminar sessão, enviar/aceitar/recusar ajuda, ligar offline, concluir devoluções de ajuda e reportar problema.
 - [x] Navegação de retorno (gesto/botão voltar) corrigida nas páginas internas e nas abas (não sai da app).
-- [ ] Separador Repasses (repasse online/offline).
+- [x] Separador Repasses (repasse online/offline): réplica das páginas de Ajuda em `ui/repasses/` com responsabilidade transferida ao novo solicitante (passante/receptor), etiqueta REPASSADO (#4A6FA5/#E6EDF6) quando o receptor confirma e ARQUIVADO após devolução, sem “COM AJUDADOR”/lilás; “Repassar” desativado apenas com repasse pendente; textos “Repassar”/“Confirmar levantamento”; receptor vê Devolver/Repassar após confirmar; sem saídas de ajudador no repasse; técnico vê o receptor como solicitante (“Repassado por [Passante]”); timeline repassado→confirmado→devolvido com “Registado” (quem/quando/modo) e cadeia de responsabilidade; cancelamento por ambos até à confirmação do levantamento. Estado apenas mock em sessão (+ exemplo REPASSADO em Meus pedidos).
+- [ ] Separador Repasses: estado dinâmico partilhado Transfers↔Meus pedidos (hoje só sessão/mock).
 - [ ] Capturas/wireframe para Secção 2.
 - [ ] Nomes/números/GitHub dos membros do grupo.

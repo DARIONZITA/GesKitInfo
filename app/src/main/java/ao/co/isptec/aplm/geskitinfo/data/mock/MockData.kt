@@ -59,6 +59,22 @@ object MockData {
         )
     )
 
+    // Repasse recebido (mock) para o separador Repasses: Paulo passa o pedido à Ana.
+    val repasseRecebido = RepasseMock(
+        passante = colegas.first { it.nome == "Paulo Sebastião" },
+        pedido = PedidoMock(
+            "60214783",
+            "PENDENTE",
+            "30/11/2026, 09:15",
+            "05/12/2026, 17:00",
+            "Mário Kiala",
+            listOf("Portátil Dell Latitude 5420", "Carregador USB-C 65 W"),
+            registadoEm = "30/11/2026, 09:05",
+            responsavel = "Paulo Sebastião",
+            responsavelDepartamento = "Engenharia Informática"
+        )
+    )
+
     // Notificações (para centro de notificações)
     val notificacoes = listOf(
         NotificacaoMock("Devolução em atraso há 3 dias", "Devolva o Projector Epson EB-X51 e o Cabo HDMI 3 m no balcão do DTI.", "Hoje, 08:00", urgente = true),
@@ -103,6 +119,12 @@ data class ColegaMock(
 /** Pedido de ajuda mock: um colega pede ajuda para devolver o seu pedido. */
 data class AjudaMock(
     val solicitante: ColegaMock,
+    val pedido: PedidoMock
+)
+
+/** Repasse mock: o passante transfere a responsabilidade para o novo solicitante. */
+data class RepasseMock(
+    val passante: ColegaMock,
     val pedido: PedidoMock
 )
 
