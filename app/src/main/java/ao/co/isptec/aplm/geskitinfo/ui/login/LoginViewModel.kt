@@ -28,18 +28,9 @@ class LoginViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(perfil = perfil)
     }
 
-    /** Valida o formulário (mock). Devolve true se pode avançar para o perfil no estado. */
+    /** Entrada apenas UI/mock: não valida campos, avança para o perfil selecionado. */
     fun login(): Boolean {
-        val state = _uiState.value
-
-        if (state.email.isBlank() || state.password.isBlank()) {
-            _uiState.value = state.copy(
-                errorMessage = "Preencha todos os campos."
-            )
-            return false
-        }
-
-        _uiState.value = state.copy(errorMessage = null)
+        _uiState.value = _uiState.value.copy(errorMessage = null)
         return true
     }
 }
