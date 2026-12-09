@@ -22,8 +22,9 @@
 | Registar local | Não implementada | Pendente. |
 | Listar locais | Não implementada | Pendente. |
 | Ver detalhes de local | Não implementada | Pendente. |
-| Repasse de pedido em modo offline | Não implementada | Pendente (aba “Repasses e ajudas” placeholder). |
+| Repasse de pedido em modo offline | Não implementada | Pendente (separador “Repasses” da aba ainda é placeholder). |
 | Repasse de pedido em modo online | Não implementada | Pendente. |
+| Ajuda para devolver (pedir/aceitar) | Parcialmente | Aba “Ajudas” da página Repasses e ajudas (UI/mock): lista de ajudas (para responder, em curso, o que fazer e concluídas), “Rever pedido de ajuda” (detalhe do pedido do colega com prazo/local/equipamentos e ações Recusar/Aceitar) e “Pedir ajuda para devolver” (escolha do pedido e do colega, envio e estado “a aguardar confirmação”); sem lógica real nem alteração do estado do pedido. |
 
 > Ajustar esta tabela conforme o que for implementado até à entrega.
 
@@ -38,7 +39,10 @@
   1. **Ler código** (scan QR / código manual) — implementada (UI/mock).
   2. **Rever pedido** (confirmar equipamentos/responsabilidade) — implementada (UI/mock).
      3. **Concluído/Sucesso** (comprovativo/resumo) — implementado.
-- Ecrãs implementados até ao momento: Login, Registo, Main com bottom nav, Perfil, Meus pedidos (lista + detalhe do pedido + detalhe do equipamento + centro de notificações), Levantar (etapas Ler código, Rever pedido, Detalhe do equipamento e Sucesso), Devolver equipamentos (código QR + confirmação) e placeholder de Repasses e ajudas.
+- Ecrãs implementados até ao momento: Login, Registo, Main com bottom nav, Perfil, Meus pedidos (lista + detalhe do pedido + detalhe do equipamento + centro de notificações), Levantar (etapas Ler código, Rever pedido, Detalhe do equipamento e Sucesso), Devolver equipamentos (código QR + confirmação), Repasses e ajudas (aba Ajudas: lista, pedido de ajuda em 2 passos, estado enviado, revisão do pedido recebido e confirmação) e placeholder do separador Repasses.
+- Repasses e ajudas — **aba Ajudas**: texto introdutório (o colega devolve ao DTI por si, mas a responsabilidade continua do solicitante), secção “Para responder” com cartão roxo “Pedido de ajuda” e ação “Rever pedido de ajuda”, “Em curso” com linhas “Está a ajudar …” e “… está a ajudá-lo(a)” (etiquetas roxas e seta), botão “Pedir ajuda para devolver” e secção “Concluídas” com estado vazio.
+- Ajudas — **Rever pedido de ajuda**: cabeçalho com voltar, aviso roxo, cartão do solicitante (avatar com iniciais, nome e departamento) e texto “Pede-lhe ajuda para devolver n equipamentos”, cartão com Pedido (número em destaque), prazo de devolução (com “em atraso” quando aplicável) e local de devolução, secção “Confira os equipamentos (n)” com ícone por tipo e rodapé com aviso roxo + “Recusar” (outlined vermelho) e “Aceitar ajuda”. Ao aceitar surge “Ajuda aceite” com herói verde, cartão Pedido/Solicitante/Devolver até/Local e “Fechar”; recusar volta à lista.
+- Ajudas — **Pedir ajuda para devolver**: cabeçalho com voltar, aviso roxo e duas secções de escolha — pedido (número + resumo dos equipamentos, com radio button) e colega (avatar, nome e departamento) — com rodapé “Enviar pedido de ajuda” (desativado até às duas escolhas). Depois do envio, o ecrã “Pedido de ajuda enviado” mostra ícone de ampulheta, “A aguardar confirmação de …”, texto de espera e cartão Pedido/Colega/Equipamentos/Devolver até/Local, com “Fechar”.
 - Meus pedidos — **lista**: cabeçalho “Meus pedidos” com contagem e botão de notificações (sino com selo vermelho de contagem) que abre o centro de notificações; linha de filtros em chips (Todos, A aguardar, Pendentes, Em atraso, Devolvidos, Arquivados) com scroll horizontal e cartões com código do pedido, etiqueta de estado à direita (A aguardar/Pendente/Atrasada/Repassado/Devolvido/Arquivado/Cancelado), resumo dos equipamentos e data (devolução ou levantamento) com seta de navegação; cartões em atraso com contorno vermelho. Estado vazio com ícone e mensagem quando o filtro não tem pedidos. Tocar num cartão abre o detalhe do pedido.
 - Levantar — **Rever pedido**: cartão com Pedido/Técnico/Registado em; cada equipamento aparece em linha com ícone (computador/projector/cabo/acessório) + código e nº de série, seta de navegação para o detalhe e etiqueta “Problema reportado” quando aplicável; aviso de responsabilidade ao confirmar.
 - Levantar — **Detalhe do equipamento**: ícone grande da categoria no topo, nome e código, aviso do problema (tipo + descrição + autor/hora) e cartão de informação com ícones (Categoria, Número de série, Estado, Observações).
@@ -75,6 +79,7 @@
 - `PedidoDetailScreen` (`ui/requests/`) é o ecrã autónomo de detalhe do pedido: cartão único com código + etiqueta de estado (A aguardar/Pendente/Atrasada/Repassado/Devolvido/Arquivado/Cancelado) e as linhas de registo/técnico/levantamento/responsável atual/nº de equipamentos/prazo/local de devolução/devolvido em/recebido por/cancelado em/observações, banners de atraso e repasse, lista de equipamentos (com etiqueta de problema e navegação para o detalhe) e secção “Cadeia de responsabilidade” nos repassados. Barra fixa em baixo apenas para pedidos pendentes, com “Repassar” e “Devolver”. Recebe `pedido`, `onBack`, `problemasReportados`, `onEquipamentoClick`, `onRepassar` e `onDevolver`; o reporte de problema faz-se no detalhe de cada equipamento, como no protótipo.
 - `CadeiaResponsabilidade` (`ui/requests/CadeiaResponsabilidade.kt`) desenha a linha temporal de custódia do pedido (levantamento e repasse, com autor, departamento, via e data), usada no detalhe dos pedidos repassados. Os dados vêm de `MockData.pedidos` (`responsavel`, `responsavelDepartamento`, `repassadoEm`).
 - `NotificationsScreen` (`ui/notifications/`) é o centro de notificações (UI/mock): cabeçalho “Notificações” com contagem, cartões com ícone (aviso para urgentes) e estado vazio; aberto pelo sino do cabeçalho de Meus pedidos.
+- Fluxo **Ajudas** em `ui/help/`: `HelpUiState.kt`/`HelpViewModel.kt` (navegação entre lista, pedido de ajuda, enviado, recebido e aceite), `HelpComponents.kt` (cabeçalho, avatar com iniciais e título de secção partilhados), `PedirAjudaScreen.kt` (escolha de pedido + colega), `PedidoAjudaEnviadoScreen.kt` (espera de confirmação), `AjudaRecebidaScreen.kt` (“Rever pedido de ajuda” com Recusar/Aceitar) e `AjudaAceiteScreen.kt` (confirmação). A lista da aba continua em `TransfersScreen.kt`, que também orquestra os ecrãs de ajuda.
 - Fluxo **Devolver** em `ui/returns/`: `ReturnScreen.kt` (cabeçalho, escolha do estado e rodapé), `ReturnCodeContent.kt` (QR, número, “Leve consigo” e nota de brilho), `ReturnSuccessContent.kt` (confirmação), `ReturnComponents.kt` (`LiveDot` pulsante) e `ReturnUiState.kt`/`ReturnViewModel.kt` (confirmação simulada + data/hora da devolução). O ecrã recebe `pedido` e `onFechar`; é aberto pelo `PedidoDetailScreen` (callback `onDevolver`) a partir de Meus pedidos.
 - Componentes partilhados em `ui/utls/`: `QrCodeMock` (QR apenas visual, determinístico, para o ecrã de devolução) e `SuccessHero` (herói de conclusão extraído do Sucesso do Levantar e reutilizado na devolução).
 - Componentes partilhados de equipamento em `ui/equipment/EquipamentoComponents.kt`: `iconForEquipamento()`, `ProblemTag` e `InfoLinha` (usados pela lista do Levantar e pelo detalhe).
@@ -88,6 +93,7 @@
 - `PickupViewModel` + `PickupUiState` (passo do fluxo, código, permissão da câmara, pedido carregado, equipamento em detalhe e problemas reportados).
 - `RequestsViewModel` + `RequestsUiState` (filtro selecionado, pedido em detalhe, equipamento em detalhe, problemas reportados, abertura do centro de notificações e pedido em devolução); a lista é derivada de `MockData.pedidos` pelo filtro (`PedidosFiltro`).
 - `ReturnViewModel` + `ReturnUiState` (devolução confirmada e data/hora), com a leitura do técnico simulada após alguns segundos; o ecrã de devolução é mostrado por `RequestsScreen` quando há `pedidoEmDevolucao`.
+- `HelpViewModel` + `HelpUiState` (ecrã atual da aba Ajudas), com `pedidosParaAjuda()` a filtrar os pedidos pendentes/não repassados de `MockData` e `MockData.ajudaRecebida` como pedido de ajuda recebido de um colega.
 - `ProblemaReportado` (tipo + descrição) é um modelo partilhado em `data/model/` e é guardado em `PickupUiState.problemasReportados` (mapa por equipamento), para a lista, o detalhe e o aviso de resumo refletirem o reporte sem lógica de servidor.
 - A UI observa estado com `collectAsStateWithLifecycle()`; eventos da UI chamam métodos do ViewModel.
 - Pedido de permissão da câmara: launcher (`rememberLauncherForActivityResult`) fica na UI (requisito Android) e reporta resultado ao ViewModel.
@@ -116,7 +122,7 @@
 - Fluxo “Levantar” completo em UI/mock (etapas 1 Ler código, 2 Rever pedido, detalhe do equipamento, 3 Sucesso e detalhe do pedido); faltam os lembretes ligados às notificações.
 - “Meus pedidos” lista apenas dados mock, sem pesquisa, ordenação ou paginação; o botão “Repassar” do detalhe é apenas UI e a devolução tem ecrã próprio mas simulado (não altera o estado do pedido nem há leitura real do QR).
 - Centro de notificações apenas apresenta avisos mock; não há notificações push nem leitura/estado “lida”.
-- Aba “Repasses e ajudas” é placeholder.
+- Aba “Repasses e ajudas”: o separador **Repasses** continua placeholder; o separador **Ajudas** tem apenas UI/mock (pedir e aceitar ajuda não alteram o estado do pedido nem têm servidor/notificações reais).
 - Não há persistência (Room/BD local) nem lógica de negócio/validações completas.
 - Sem integração beacon/GPS/Wi‑Fi Direct para repasse offline/online.
 - Testado principalmente por compilação (`compileDebugKotlin`); testes instrumentados/funcionais não documentados.
@@ -137,6 +143,7 @@
 - [x] Detalhe do pedido alinhado com o protótipo: cartão com registo/levantamento/responsável atual/recibo/cancelamento, banners, cadeia de responsabilidade e botões “Repassar” + “Devolver” nos pendentes.
 - [x] Formulário “Reportar problema” extraído para `ReportarProblemaSheet` (reutilizável; usado no detalhe do equipamento).
 - [x] Tela Devolver equipamentos (`ui/returns/`): QR mock, “Leve consigo”, nota de brilho e estado “Devolução concluída” (ligada ao botão “Devolver” do detalhe do pedido).
-- [ ] Tela Repasses e ajudas.
+- [x] Aba Ajudas: lista, “Rever pedido de ajuda” (aceitar/recusar) e “Pedir ajuda para devolver” (escolha de pedido/colega + estado enviado).
+- [ ] Separador Repasses (repasse online/offline).
 - [ ] Capturas/wireframe para Secção 2.
 - [ ] Nomes/números/GitHub dos membros do grupo.

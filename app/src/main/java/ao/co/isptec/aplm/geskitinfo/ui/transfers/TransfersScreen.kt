@@ -1,5 +1,6 @@
 package ao.co.isptec.aplm.geskitinfo.ui.transfers
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,6 +41,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ao.co.isptec.aplm.geskitinfo.data.mock.MockData
+import ao.co.isptec.aplm.geskitinfo.ui.help.AjudaAceiteScreen
+import ao.co.isptec.aplm.geskitinfo.ui.help.AjudaRecebidaScreen
+import ao.co.isptec.aplm.geskitinfo.ui.help.HelpEcra
+import ao.co.isptec.aplm.geskitinfo.ui.help.HelpViewModel
+import ao.co.isptec.aplm.geskitinfo.ui.help.PedidoAjudaEnviadoScreen
+import ao.co.isptec.aplm.geskitinfo.ui.help.PedirAjudaScreen
+import ao.co.isptec.aplm.geskitinfo.ui.pickup.formatPedidoId
+import ao.co.isptec.aplm.geskitinfo.ui.theme.AjudaPurple
+import ao.co.isptec.aplm.geskitinfo.ui.theme.AjudaPurpleDark
+import ao.co.isptec.aplm.geskitinfo.ui.theme.AjudaPurpleSoft
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
@@ -51,7 +65,47 @@ private enum class TransferTab(val label: String) {
 }
 
 @Composable
-fun TransfersScreen() {
+fun TransfersScreen(
+    helpViewModel: HelpViewModel = viewModel()
+) {
+    val helpState by helpViewModel.uiState.collectAsStateWithLifecycle()
+
+    BackHandler(enabled = helpState.ecra != HelpEcra.Lista) {
+        helpViewModel.onVoltar()
+    }
+
+    when (val ecra = helpState.ecra) {
+        HelpEcra.Lista -> TransferTabs(helpViewModel)
+
+        HelpEcra.PedirAjuda -> PedirAjudaScreen(
+            pedidos = helpViewModel.pedidosParaAjuda(),
+            colegas = MockData.colegas,
+            onVoltar = helpViewModel::onVoltar,
+            onEnviar = helpViewModel::onEnviarPedidoAjuda
+        )
+
+        is HelpEcra.AjudaEnviada -> PedidoAjudaEnviadoScreen(
+            pedido = ecra.pedido,
+            ajudante = ecra.ajudante,
+            onFechar = helpViewModel::onVoltar
+        )
+
+        HelpEcra.AjudaRecebida -> AjudaRecebidaScreen(
+            ajuda = MockData.ajudaRecebida,
+            onVoltar = helpViewModel::onVoltar,
+            onRecusar = helpViewModel::onRecusarAjuda,
+            onAceitar = helpViewModel::onAceitarAjuda
+        )
+
+        HelpEcra.AjudaAceite -> AjudaAceiteScreen(
+            ajuda = MockData.ajudaRecebida,
+            onFechar = helpViewModel::onVoltar
+        )
+    }
+}
+
+@Composable
+private fun TransferTabs(helpViewModel: HelpViewModel) {
     var tab by remember { mutableStateOf(TransferTab.AJUDAS) }
 
     Column(
@@ -106,7 +160,10 @@ fun TransfersScreen() {
 
         when (tab) {
             TransferTab.REPASSES -> RepassesTab()
-            TransferTab.AJUDAS -> AjudasTab()
+            TransferTab.AJUDAS -> AjudasTab(
+                onReverAjuda = helpViewModel::onAbrirAjudaRecebida,
+                onPedirAjuda = helpViewModel::onPedirAjuda
+            )
         }
     }
 }
@@ -128,10 +185,13 @@ private fun RepassesTab() {
 }
 
 @Composable
-private fun AjudasTab() {
-    val roxo = Color(0xFF6A5A9A)
-    val roxoFundo = Color(0xFFEEEAF6)
-    val roxoEscuro = Color(0xFF4A3F72)
+private fun AjudasTab(
+    onReverAjuda: () -> Unit,
+    onPedirAjuda: () -> Unit
+) {
+    val roxo = AjudaPurple
+    val roxoFundo = AjudaPurpleSoft
+    val roxoEscuro = AjudaPurpleDark
 
     Column(
         modifier = Modifier
@@ -166,14 +226,15 @@ private fun AjudasTab() {
             border = roxo,
             background = roxoFundo,
             contentColor = roxoEscuro,
-            onClick = {}
+            onClick = onReverAjuda
         )
 
         SectionTitle("Em curso")
         AjudaRow(
             icon = Icons.AutoMirrored.Filled.DirectionsWalk,
             titulo = "Está a ajudar Paulo Sebastião",
-            subtitulo = "3056-1842 • devolver até 04/12/2026, 17:00",
+            subtitulo = formatPedidoId(MockData.ajudaRecebida.pedido.id) +
+                " • devolver até " + MockData.ajudaRecebida.pedido.prazo,
             tag = "A ajudar Paulo",
             tagColor = roxo,
             tagBg = roxoFundo,
@@ -193,7 +254,7 @@ private fun AjudasTab() {
         SectionTitle("O que quer fazer?")
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
             Button(
-                onClick = { },
+                onClick = onPedirAjuda,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
