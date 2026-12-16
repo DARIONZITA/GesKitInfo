@@ -23,11 +23,13 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -57,12 +59,14 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.Error
 import ao.co.isptec.aplm.geskitinfo.ui.theme.GesKitInfoTheme
 import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
+import ao.co.isptec.aplm.geskitinfo.ui.theme.Success
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
 import ao.co.isptec.aplm.geskitinfo.ui.utls.DividerComTexto
 
 private val CampoBordaSuave = Color(0xFFDADCE0)
 private val PlaceholderCinza = Color(0xFF9AA0A6)
+private val ConfirmacaoFundo = Color(0xFFE8F5E9)
 
 @Composable
 fun LoginScreen(
@@ -78,7 +82,7 @@ fun LoginScreen(
         onPasswordChange = loginViewModel::onPasswordChange,
         onTogglePasswordVisibility = loginViewModel::onPasswordVisibleChange,
         onEntrarClick = { loginViewModel.login(onLoginSuccess) },
-        onGoogleClick = onLoginSuccess,
+        onGoogleClick = { loginViewModel.loginComGoogle(onLoginSuccess) },
         onNavigateToRegister = onNavigateToRegister,
     )
 }
@@ -93,6 +97,8 @@ private fun LoginContent(
     onGoogleClick: () -> Unit,
     onNavigateToRegister: () -> Unit,
 ) {
+    val processando = uiState.isLoading || uiState.successMessage != null
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -121,6 +127,7 @@ private fun LoginContent(
         OutlinedTextField(
             value = uiState.email,
             onValueChange = onEmailChange,
+            enabled = !processando,
             placeholder = {
                 Text(
                     text = "nome@isptec.co.ao",
@@ -145,6 +152,7 @@ private fun LoginContent(
         OutlinedTextField(
             value = uiState.password,
             onValueChange = onPasswordChange,
+            enabled = !processando,
             singleLine = true,
             shape = RoundedCornerShape(8.dp),
             colors = coresCampoLogin(),
@@ -161,7 +169,10 @@ private fun LoginContent(
                 onDone = { onEntrarClick() },
             ),
             trailingIcon = {
-                IconButton(onClick = onTogglePasswordVisibility) {
+                IconButton(
+                    onClick = onTogglePasswordVisibility,
+                    enabled = !processando,
+                ) {
                     Icon(
                         imageVector = if (uiState.passwordVisible) {
                             Icons.Outlined.Visibility
@@ -185,10 +196,16 @@ private fun LoginContent(
             )
         }
 
+        if (uiState.successMessage != null) {
+            Spacer(modifier = Modifier.height(12.dp))
+            BannerConfirmacao(mensagem = uiState.successMessage)
+        }
+
         Spacer(modifier = Modifier.height(18.dp))
 
         Button(
             onClick = onEntrarClick,
+            enabled = !processando,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
@@ -196,13 +213,29 @@ private fun LoginContent(
             colors = ButtonDefaults.buttonColors(
                 containerColor = Primary,
                 contentColor = OnPrimary,
+                disabledContainerColor = Primary.copy(alpha = 0.75f),
+                disabledContentColor = OnPrimary,
             ),
         ) {
-            Text(
-                text = "Entrar",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
+            if (uiState.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    color = OnPrimary,
+                    strokeWidth = 2.dp,
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = "A validar dados...",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            } else {
+                Text(
+                    text = "Entrar",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -218,6 +251,7 @@ private fun LoginContent(
 
         OutlinedButton(
             onClick = onGoogleClick,
+            enabled = !processando,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
@@ -260,12 +294,41 @@ private fun LoginContent(
                 fontWeight = FontWeight.Medium,
                 color = Primary,
                 modifier = Modifier
-                    .clickable(onClick = onNavigateToRegister)
+                    .clickable(enabled = !processando, onClick = onNavigateToRegister)
                     .padding(vertical = 4.dp),
             )
         }
 
         Spacer(modifier = Modifier.weight(0.6f, fill = true))
+    }
+}
+
+@Composable
+private fun BannerConfirmacao(mensagem: String) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = ConfirmacaoFundo,
+        border = BorderStroke(1.dp, Success.copy(alpha = 0.35f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = null,
+                tint = Success,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = mensagem,
+                color = Success,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
     }
 }
 
