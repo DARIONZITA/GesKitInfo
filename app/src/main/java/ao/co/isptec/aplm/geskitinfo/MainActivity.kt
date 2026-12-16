@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.TecnicoApp
 import androidx.navigation.compose.rememberNavController
 import ao.co.isptec.aplm.geskitinfo.ui.cadastrar.signupScreen
 import ao.co.isptec.aplm.geskitinfo.ui.login.LoginScreen
@@ -31,8 +32,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            GesKitInfoTheme {
-                //LoginScreen()
+            GesKitInfoTheme(darkTheme = false, dynamicColor = false) {
                 GesKitInfoApp()
             }
         }
@@ -49,13 +49,30 @@ fun GesKitInfoApp()
         startDestination = "login"
     ){
         composable("login"){
-            LoginScreen {
-                navController.navigate("register")
-            }
+            LoginScreen(
+                onLoginSuccess = {
+                    navController.navigate("tecnico") {
+                        popUpTo("login") { inclusive = true }
+                    }
+                },
+                onNavigateToRegister = {
+                    navController.navigate("register")
+                }
+            )
         }
         composable("register"){
             signupScreen(
                 onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable("tecnico") {
+            TecnicoApp(
+                onLogout = {
+                    navController.navigate("login") {
+                        popUpTo("tecnico") { inclusive = true }
+                    }
+                }
             )
         }
     }

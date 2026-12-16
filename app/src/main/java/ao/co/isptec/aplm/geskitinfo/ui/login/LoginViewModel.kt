@@ -12,7 +12,7 @@ class LoginViewModel : ViewModel() {
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     fun onEmailChange(email: String) {
-        _uiState.value = _uiState.value.copy(email = email)
+        _uiState.value = _uiState.value.copy(email = email, errorMessage = null)
     }
 
     fun onPasswordVisibleChange() {
@@ -22,19 +22,21 @@ class LoginViewModel : ViewModel() {
     }
 
     fun onPasswordChange(password: String) {
-        _uiState.value = _uiState.value.copy(password = password)
+        _uiState.value = _uiState.value.copy(password = password, errorMessage = null)
     }
 
-    fun login() {
+    fun login(onSuccess: () -> Unit) {
         val state = _uiState.value
 
         if (state.email.isBlank() || state.password.isBlank()) {
             _uiState.value = state.copy(
-                errorMessage = "Preencha todos os campos."
+                errorMessage = "Preencha o email institucional e a palavra-passe."
             )
             return
         }
 
-        // Aqui será implementada a autenticação.
+        _uiState.value = state.copy(errorMessage = null)
+        // Na Etapa 2 (GUI/mock) entra directamente na área do técnico após validação local.
+        onSuccess()
     }
 }
