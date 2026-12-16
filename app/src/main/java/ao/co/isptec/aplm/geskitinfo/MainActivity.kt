@@ -21,10 +21,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import ao.co.isptec.aplm.geskitinfo.ui.tecnico.TecnicoApp
 import androidx.navigation.compose.rememberNavController
 import ao.co.isptec.aplm.geskitinfo.ui.cadastrar.signupScreen
 import ao.co.isptec.aplm.geskitinfo.ui.login.LoginScreen
+import ao.co.isptec.aplm.geskitinfo.ui.permissoes.PermissoesScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.TecnicoApp
 import ao.co.isptec.aplm.geskitinfo.ui.theme.GesKitInfoTheme
 
 class MainActivity : ComponentActivity() {
@@ -51,12 +52,21 @@ fun GesKitInfoApp()
         composable("login"){
             LoginScreen(
                 onLoginSuccess = {
-                    navController.navigate("tecnico") {
+                    navController.navigate("permissoes") {
                         popUpTo("login") { inclusive = true }
                     }
                 },
                 onNavigateToRegister = {
                     navController.navigate("register")
+                }
+            )
+        }
+        composable("permissoes") {
+            PermissoesScreen(
+                onConcluido = {
+                    navController.navigate("tecnico") {
+                        popUpTo("permissoes") { inclusive = true }
+                    }
                 }
             )
         }
