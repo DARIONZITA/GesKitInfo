@@ -1,27 +1,44 @@
 package ao.co.isptec.aplm.geskitinfo.ui.tecnico
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.inicio.InicioScreen
+import ao.co.isptec.aplm.geskitinfo.ui.theme.Background
+import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.GesKitInfoTheme
+import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
+import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
+import ao.co.isptec.aplm.geskitinfo.ui.utls.HeaderSkip
 
-/** Área do técnico do DTI: barra inferior com 5 abas + navegação interna. */
+private val PilaAtivaAzul = Color(0xFFE8F1FA)
+
+/** Área do técnico do DTI: barra inferior com 4 abas + navegação interna. */
 @Composable
 fun TecnicoApp(
     onLogout: () -> Unit = {},
@@ -29,37 +46,111 @@ fun TecnicoApp(
     val navController = rememberNavController()
     val entradaActual by navController.currentBackStackEntryAsState()
     val destinoActual = entradaActual?.destination
+    val rotasPrincipais = DestinoTecnico.entries.map { it.rota }
+    val mostrarBarraInferior = destinoActual?.route in rotasPrincipais
+
+    fun navegarParaAba(rota: String) {
+        navController.navigate(rota) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Scaffold(
+        containerColor = Background,
         bottomBar = {
-            NavigationBar {
-                DestinoTecnico.entries.forEach { destino ->
-                    NavigationBarItem(
-                        selected = destinoActual?.hierarchy?.any { it.route == destino.rota } == true,
-                        onClick = {
-                            navController.navigate(destino.rota) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(destino.icone, contentDescription = destino.rotulo) },
-                        label = { Text(destino.rotulo) },
-                    )
+            if (mostrarBarraInferior) {
+                Column(modifier = Modifier.background(Color.White)) {
+                    HorizontalDivider(thickness = 1.dp, color = Divider)
+                    NavigationBar(
+                        containerColor = Color.White,
+                        tonalElevation = 0.dp,
+                    ) {
+                        DestinoTecnico.entries.forEach { destino ->
+                            val selecionado =
+                                destinoActual?.hierarchy?.any { it.route == destino.rota } == true
+                            NavigationBarItem(
+                                selected = selecionado,
+                                onClick = { navegarParaAba(destino.rota) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selecionado) {
+                                            destino.iconeSeleccionado
+                                        } else {
+                                            destino.icone
+                                        },
+                                        contentDescription = destino.rotulo,
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = destino.rotulo,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (selecionado) {
+                                            FontWeight.SemiBold
+                                        } else {
+                                            FontWeight.Normal
+                                        },
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = Primary,
+                                    selectedTextColor = Primary,
+                                    indicatorColor = PilaAtivaAzul,
+                                    unselectedIconColor = TextSecondary,
+                                    unselectedTextColor = TextSecondary,
+                                ),
+                            )
+                        }
+                    }
                 }
             }
         },
     ) { paddingInterno ->
         NavHost(
             navController = navController,
-            startDestination = DestinoTecnico.NOVO_PEDIDO.rota,
+            startDestination = DestinoTecnico.INICIO.rota,
             modifier = Modifier.padding(paddingInterno),
         ) {
-            // Telas provisórias: vamos substituindo uma a uma nos próximos commits.
-            DestinoTecnico.entries.forEach { destino ->
-                composable(destino.rota) { TelaProvisoria(destino.rotulo) }
+            composable(DestinoTecnico.INICIO.rota) {
+                InicioScreen(
+                    onNovoPedidoClick = { navController.navigate(RotasTecnico.NOVO_PEDIDO) },
+                    onReceberClick = { navController.navigate(RotasTecnico.RECEBER) },
+                    onVerTodosPedidosClick = { navegarParaAba(DestinoTecnico.PEDIDOS.rota) },
+                    onPedidoAtrasadoClick = { navegarParaAba(DestinoTecnico.PEDIDOS.rota) },
+                )
+            }
+
+            composable(DestinoTecnico.PEDIDOS.rota) {
+                TelaProvisoria("Pedidos")
+            }
+
+            composable(DestinoTecnico.LOCAIS.rota) {
+                TelaProvisoria("Locais")
+            }
+
+            composable(DestinoTecnico.PERFIL.rota) {
+                TelaProvisoria("Perfil")
+            }
+
+            composable(RotasTecnico.NOVO_PEDIDO) {
+                TelaSecundariaProvisoria(
+                    titulo = "Novo pedido",
+                    onVoltar = { navController.popBackStack() },
+                )
+            }
+
+            composable(RotasTecnico.RECEBER) {
+                TelaSecundariaProvisoria(
+                    titulo = "Receber equipamento",
+                    onVoltar = { navController.popBackStack() },
+                )
             }
         }
     }
@@ -68,15 +159,27 @@ fun TecnicoApp(
 @Composable
 private fun TelaProvisoria(titulo: String) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = titulo)
+        Text(text = titulo, color = TextSecondary)
+    }
+}
+
+@Composable
+private fun TelaSecundariaProvisoria(
+    titulo: String,
+    onVoltar: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        HeaderSkip(titulo = titulo, onBackClick = onVoltar)
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(text = "$titulo (em desenvolvimento)", color = TextSecondary)
+        }
     }
 }
 
 @Preview(showBackground = true, device = "spec:width=360dp,height=800dp")
 @Composable
 private fun TecnicoAppPreview() {
-    GesKitInfoTheme(dynamicColor = false) {
+    GesKitInfoTheme(darkTheme = false, dynamicColor = false) {
         TecnicoApp()
     }
 }
-
