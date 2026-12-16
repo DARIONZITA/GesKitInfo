@@ -1,0 +1,296 @@
+============================================================
+GesKitInfo - ESTRUTURA COMPLETA DO PROJECTO
+Aplicações Móveis - ISPTEC - Ano lectivo 2026-27
+Documento de trabalho do grupo (versão de 10/12/2026)
+============================================================
+
+Base: enunciado APLM2026-Projecto-v0.1 (7 páginas), protótipo do Figma
+e repositório github.com/DARIONZITA/GesKitInfo (Kotlin + Jetpack Compose).
+
+
+------------------------------------------------------------
+1. ARQUITECTURA EM UMA VISTA
+------------------------------------------------------------
+
+  +---------------------+  HTTP/HTTPS (Etapa 3)  +----------------------+
+  |  App Android        | <--------------------> |  Servidor central    |
+  |  (Kotlin + Compose) |                        |  (Kotlin/JVM)        |
+  |  Solicitante|Técnico|                        |  sessões, pedidos,   |
+  +----------+----------+                        |  locais, e-mail DTI  |
+             |                                   +----------------------+
+             | WiFi Direct (Etapa 4)
+             v
+     outro telemóvel (repasse offline, Ajudador)
+
+- A mesma app serve os dois perfis. Depois do login, o utilizador entra
+  na área do SOLICITANTE ou na do TÉCNICO, conforme o perfil.
+- O servidor central é uma aplicação Kotlin/Java AUTÓNOMA (exigência do
+  enunciado, secção 3).
+
+
+------------------------------------------------------------
+2. REQUISITOS -> ONDE VIVEM NO CÓDIGO
+------------------------------------------------------------
+
+F1  Registar utilizador
+    Cliente : ui/cadastrar (Dário)
+    Servidor: /auth/registar
+    Etapa   : 2 (GUI), 3
+
+F2  Login / logout
+    Cliente : ui/login (Dário); terminar sessão no Perfil do técnico
+    Servidor: /auth/login, /auth/logout
+    Etapa   : 2, 3
+
+F3  Emprestar / devolver equipamento(s)
+    Técnico     : Novo pedido, Código do pedido, Comprovativo, Receber
+    Solicitante : levantar (ler código), devolver (mostrar código)
+    Servidor    : /pedidos ...
+    Etapa       : 2, 3
+
+F4  Lembretes de devolução
+    Cliente : notification/ + location/
+    Servidor: agendador + e-mail ao DTI (pedidos ATRASADOS)
+    Etapa   : 3
+
+F5  Repasse de pedido
+    Cliente : ui/solicitante/repasse + data/wifidirect
+    Servidor: /pedidos/{codigo}/repasse (modo online)
+    Etapa   : 4
+
+F6  Lista de pedidos
+    Cliente : tela Pedidos (técnico) e histórico (solicitante)
+    Servidor: GET /pedidos
+    Etapa   : 2, 3
+
+F7  Ver detalhes de pedido
+    Cliente : tela Detalhe do pedido (partilhada)
+    Servidor: GET /pedidos/{codigo}
+    Etapa   : 2, 3
+
+F8  Registar / listar / ver detalhes de local
+    Cliente : telas Locais e Registar local (técnico)
+    Servidor: /locais
+    Etapa   : 2, 3
+
+AV1 Ajudador (roteamento de retransmissão)
+    Cliente : ui/solicitante/ajudador + WiFi Direct
+    Servidor: registo de eventos de ajuda
+    Etapa   : 5
+
+AV2 Segurança (canal seguro + não-repúdio)
+    Cliente : security/
+    Servidor: TLS + verificação de assinaturas
+    Etapa   : 5
+
+
+------------------------------------------------------------
+3. ESTRUTURA DE PASTAS DO CLIENTE (app)
+------------------------------------------------------------
+
+Segue as convenções do Dário (ui/<tela>, data/model).
+Legenda: [OK] já existe no repositório | [PJ] parte do técnico
+
+ao/co/isptec/aplm/geskitinfo/
+|-- MainActivity.kt                [OK] NavHost raiz: login, register,
+|                                       solicitante, tecnico
+|-- data/
+|   |-- model/                     [OK] Departamento
+|   |                              [PJ] Equipamento, Pedido, Local, Utilizador
+|   |                                   (a acrescentar: Problema,
+|   |                                    EventoPedido, Repasse)
+|   |-- repository/                [PJ] RepositorioDemo (Etapa 2)
+|   |                                   -> interfaces + RepositorioRemoto
+|   |                                      (Etapa 3)
+|   |-- remote/                    Etapa 3: cliente HTTP, DTOs, sessão
+|   `-- wifidirect/                Etapa 4: descoberta, ligação, protocolo
+|                                  do repasse
+|-- location/                      DetectorDeLocal (GPS + WiFi/Beacon);
+|                                  simulado na Etapa 2
+|-- notification/                  Lembretes de devolução (F4)
+|-- security/                      Etapa 5: assinaturas, chaves, TLS
+`-- ui/
+    |-- theme/                     [OK]
+    |-- utls/                      [OK] HeaderSkip, DepartamentoSelector,
+    |                                   DividerComTexto
+    |                              [PJ] EtiquetaEstado, CartaoPedido,
+    |                                   CampoPesquisa
+    |-- login/   cadastrar/        [OK] (Dário)
+    |-- solicitante/               (Dário) pedidos, detalhe, levantar,
+    |                              devolver, repassar, ajudar
+    `-- tecnico/                   [PJ]
+        |-- TecnicoApp.kt, DestinoTecnico.kt    (4 abas + rotas)
+        |-- inicio/                Início (contexto DTI, resumo, acções)
+        |-- perfil/
+        |-- pedidos/               lista + detalhe do pedido
+        |-- locais/                lista, registar, detalhe
+        |-- novopedido/            leitura, lista, código do pedido,
+        |                          comprovativo, detalhe do equipamento
+        `-- receber/               lista, confirmar recepção,
+                                   reportar problema
+
+Cada tela segue o padrão do grupo: XxxScreen.kt + XxxViewModel.kt +
+XxxUiState.kt.
+
+
+------------------------------------------------------------
+4. NAVEGAÇÃO
+------------------------------------------------------------
+
+RAIZ (MainActivity):
+  login -> register
+  depois do login: "solicitante" ou "tecnico", conforme o perfil
+
+TÉCNICO:
+  Barra inferior com 4 abas (só nas telas principais):
+    Início | Pedidos | Locais | Perfil
+  Telas secundárias (abrem por cima a partir do Início ou das abas, com seta de voltar):
+    - Novo pedido (Início › Novo pedido)
+    - Receber equipamento (Início › Receber equipamento)
+    - Detalhe do pedido
+    - Confirmar recepção
+    - Reportar problema
+    - Código do pedido
+    - Comprovativo de levantamento
+    - Detalhe do equipamento
+    - Registar local
+    - Detalhe do local
+
+  Fluxos actualizados (correcção do professor):
+    - Fluxo A (passo A5): Técnico -> Início (em vez de Técnico -> Novo pedido).
+    - Fluxos B e C: primeiro passo do técnico passa a ser Início › Novo pedido
+      ou Início › Receber equipamento.
+
+
+------------------------------------------------------------
+5. SERVIDOR (módulo novo: server/)
+------------------------------------------------------------
+
+server/src/main/kotlin/.../
+|-- Main.kt          arranque e configuração
+|-- api/             rotas HTTP (auth, pedidos, locais)
+|-- service/         regras (gerar código do pedido, estado ATRASADA,
+|                    repasse)
+|-- store/           persistência (ficheiro ou SQLite)
+|-- scheduler/       verificação de atrasos e envio de e-mail ao DTI
+`-- security/        sessões, palavras-passe com hash, verificação de
+                     assinaturas
+
+
+------------------------------------------------------------
+6. MODELOS DE DADOS: O QUE FALTA CORRIGIR
+------------------------------------------------------------
+
+O protótipo mostra "Responsável actual" no detalhe do pedido. Depois de
+um repasse ele é diferente do solicitante, mas o modelo Pedido actual só
+tem "solicitante".
+
+Faltam também:
+- Relato de problema (tipo + descrição), por equipamento.
+- Histórico de eventos do pedido (criado, levantado, repassado,
+  ajudado, devolvido), necessário para o rastreio e para o
+  não-repúdio.
+
+Estados do pedido (enunciado): PENDENTE, DEVOLVIDO, REPASSADO,
+ARQUIVADO. O estado da entrega (NORMAL ou ATRASADA) é calculado a partir
+do prazo e não é um estado do pedido.
+
+A corrigir num commit próprio, antes das telas de detalhe.
+
+
+------------------------------------------------------------
+7. PLANO POR ETAPAS E DATAS
+------------------------------------------------------------
+
+Etapas recomendadas no enunciado:
+  1. Desenho da GUI
+  2. Implementação da GUI (dados falsos, navegação, modular)
+  3. Comunicação com o servidor
+  4. Comunicação WiFi Direct (Termite)
+  5. Funcionalidades avançadas (segurança e robustez)
+
+Marcos:
+  08/12/2026  Apresentação da GUI (já passou)
+  15/12/2026  Versão intermédia: protótipo funcional + relatório
+              -> Etapa 2 completa. Se sobrar tempo, servidor com
+                 login/registo/locais.
+  05/01/2027  Progresso: protótipo funcional + relatório
+              -> Etapa 3 completa, WiFi Direct e repasse implementados
+                 (Etapa 4).
+  12/01/2027  Entrega final: protótipo totalmente funcional + relatório
+              -> Etapa 5 (Ajudador e segurança), testes, relatório final.
+
+Cada entrega: demonstração até 15 min + discussão até 15 min por grupo.
+A nota individual depende do desempenho na discussão oral.
+
+DÚVIDA PARA O PROFESSOR: o "protótipo funcional" de 15/12 inclui
+comunicação com o servidor? Muda a prioridade da próxima semana.
+
+
+------------------------------------------------------------
+8. GIT E DIVISÃO DE TRABALHO
+------------------------------------------------------------
+
+Branches:
+  main                      só recebe Pull Requests
+  feature/tecnico-ui        telas do técnico (PJ)
+  feature/solicitante-ui    telas do solicitante (Dário)
+  feature/servidor
+  feature/wifi-direct
+  feature/seguranca
+
+Convenção de commits: feat(escopo), fix(escopo), refactor(escopo), docs.
+Uma tag em cada marco: v0.2-gui, v0.3-intermedia, ...
+
+Divisão:
+  Técnico (11 telas) .......... PJ
+  Solicitante ................. Dário
+  Servidor, WiFi Direct, segurança, relatório ... A REPARTIR PELO GRUPO
+
+Plano de commits do técnico:
+   1. Modelos de dados                            (feito)
+   2. Dados de exemplo (RepositorioDemo)          (feito)
+   3. Estrutura com barra inferior + NavHost      (feito -> adaptado para 4 abas)
+   4. Tela Início do técnico                      (feito)
+   5. Perfil
+   6. Lista de pedidos
+   7. Detalhe do pedido
+   8. Receber equipamento
+   9. Confirmar recepção
+  10. Novo pedido
+  11. Locais
+  12. Registar local
+  (+ correcção dos modelos, secção 6, antes do commit 7)
+
+
+------------------------------------------------------------
+9. DECISÕES A CONFIRMAR COM O GRUPO E O PROFESSOR
+------------------------------------------------------------
+
+1. Bibliotecas permitidas. O enunciado proíbe bibliotecas de terceiros
+   sem aprovação. Perguntar por:
+   - Compose/Navigation (AndroidX, provavelmente aceites)
+   - biblioteca de JSON
+   - servidor HTTP (o JDK traz HttpServer, mas não traz JSON)
+   - QR (ZXing)
+   - e-mail (JavaMail); sem aprovação, o e-mail ao DTI fica simulado no
+     servidor.
+
+2. Emulador. O enunciado manda testar com o emulador Android nativo +
+   Termite, que precisa de vários emuladores ao mesmo tempo. Isso não
+   corre num PC com 7 GB de RAM. A Etapa 4 tem de ser testada na máquina
+   de um colega. O Genymotion serve só para ver as telas.
+
+3. QR real ou só código numérico. O enunciado aceita os dois; começamos
+   pelo numérico.
+
+4. Segurança (Etapa 5), só com APIs padrão: TLS com o JDK/Android para
+   o canal seguro; java.security.Signature + Android Keystore para o
+   não-repúdio.
+
+
+------------------------------------------------------------
+
+============================================================
+Fim do documento
+============================================================
