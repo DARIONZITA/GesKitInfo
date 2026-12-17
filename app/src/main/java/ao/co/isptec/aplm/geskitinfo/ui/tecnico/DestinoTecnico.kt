@@ -1,5 +1,6 @@
 package ao.co.isptec.aplm.geskitinfo.ui.tecnico
 
+import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.outlined.ListAlt
@@ -28,8 +29,22 @@ enum class DestinoTecnico(
 object RotasTecnico {
     const val NOVO_PEDIDO = "novo_pedido"
     const val RECEBER = "receber"
-    const val CONFIRMAR_RECEPCAO_BASE = "confirmar_recepcao"
+
+    private const val DETALHE_PEDIDO_BASE = "detalhe_pedido"
+    const val DETALHE_PEDIDO = "$DETALHE_PEDIDO_BASE/{codigo}"
+
+    private const val CONFIRMAR_RECEPCAO_BASE = "confirmar_recepcao"
     const val CONFIRMAR_RECEPCAO = "$CONFIRMAR_RECEPCAO_BASE/{codigo}"
 
-    fun confirmarRecepcao(codigo: String): String = "$CONFIRMAR_RECEPCAO_BASE/$codigo"
+    private const val RECEPCAO_CONCLUIDA_BASE = "recepcao_concluida"
+    const val RECEPCAO_CONCLUIDA = "$RECEPCAO_CONCLUIDA_BASE/{codigo}"
+
+    fun detalhePedido(codigo: String): String =
+        "$DETALHE_PEDIDO_BASE/${Uri.encode(codigo)}"
+
+    fun confirmarRecepcao(codigo: String): String =
+        "$CONFIRMAR_RECEPCAO_BASE/${Uri.encode(codigo)}"
+
+    fun recepcaoConcluida(codigo: String): String =
+        "$RECEPCAO_CONCLUIDA_BASE/${Uri.encode(codigo)}"
 }

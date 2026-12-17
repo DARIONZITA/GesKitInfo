@@ -1,12 +1,13 @@
 package ao.co.isptec.aplm.geskitinfo.ui.tecnico
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -33,13 +34,17 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.inicio.InicioScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.novopedido.NovoPedidoScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.pedidos.DetalhePedidoScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.pedidos.PedidosScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.receber.ConfirmarRecepcaoScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.receber.RecepcaoConcluidaScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.receber.ReceberScreen
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Background
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.GesKitInfoTheme
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
-import ao.co.isptec.aplm.geskitinfo.ui.utls.HeaderSkip
 
 private val PilaAtivaAzul = Color(0xFFE8F1FA)
 
@@ -66,6 +71,7 @@ fun TecnicoApp(
 
     Scaffold(
         containerColor = Background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (mostrarBarraInferior) {
                 Column(modifier = Modifier.background(Color.White)) {
@@ -130,12 +136,18 @@ fun TecnicoApp(
                     onNovoPedidoClick = { navController.navigate(RotasTecnico.NOVO_PEDIDO) },
                     onReceberClick = { navController.navigate(RotasTecnico.RECEBER) },
                     onVerTodosPedidosClick = { navegarParaAba(DestinoTecnico.PEDIDOS.rota) },
-                    onPedidoAtrasadoClick = { navegarParaAba(DestinoTecnico.PEDIDOS.rota) },
+                    onPedidoAtrasadoClick = { codigo ->
+                        navController.navigate(RotasTecnico.detalhePedido(codigo))
+                    },
                 )
             }
 
             composable(DestinoTecnico.PEDIDOS.rota) {
-                TelaProvisoria("Pedidos")
+                PedidosScreen(
+                    onPedidoClick = { codigo ->
+                        navController.navigate(RotasTecnico.detalhePedido(codigo))
+                    },
+                )
             }
 
             composable(DestinoTecnico.LOCAIS.rota) {
@@ -147,9 +159,13 @@ fun TecnicoApp(
             }
 
             composable(RotasTecnico.NOVO_PEDIDO) {
-                TelaSecundariaProvisoria(
-                    titulo = "Novo pedido",
+                NovoPedidoScreen(
                     onVoltar = { navController.popBackStack() },
+                    onPedidoRegistadoVerDetalhe = { codigo ->
+                        navController.navigate(RotasTecnico.detalhePedido(codigo)) {
+                            popUpTo(RotasTecnico.NOVO_PEDIDO) { inclusive = true }
+                        }
+                    },
                 )
             }
 
@@ -163,13 +179,56 @@ fun TecnicoApp(
             }
 
             composable(
+                route = RotasTecnico.DETALHE_PEDIDO,
+                arguments = listOf(navArgument("codigo") { type = NavType.StringType }),
+            ) { entrada ->
+                val codigo = Uri.decode(entrada.arguments?.getString("codigo").orEmpty())
+                DetalhePedidoScreen(
+                    codigoPedido = codigo,
+                    onVoltar = { navController.popBackStack() },
+                    onReceberClick = { cod ->
+                        navController.navigate(RotasTecnico.confirmarRecepcao(cod))
+                    },
+                )
+            }
+
+            composable(
                 route = RotasTecnico.CONFIRMAR_RECEPCAO,
                 arguments = listOf(navArgument("codigo") { type = NavType.StringType }),
             ) { entrada ->
-                val codigo = entrada.arguments?.getString("codigo").orEmpty()
-                TelaSecundariaProvisoria(
-                    titulo = "Confirmar recepção · $codigo",
+                val codigo = Uri.decode(entrada.arguments?.getString("codigo").orEmpty())
+                ConfirmarRecepcaoScreen(
+                    codigoPedido = codigo,
                     onVoltar = { navController.popBackStack() },
+                    onRecepcaoConfirmada = { cod ->
+                        navController.navigate(RotasTecnico.recepcaoConcluida(cod)) {
+                            popUpTo(RotasTecnico.CONFIRMAR_RECEPCAO) { inclusive = true }
+                        }
+                    },
+                )
+            }
+
+            composable(
+                route = RotasTecnico.RECEPCAO_CONCLUIDA,
+                arguments = listOf(navArgument("codigo") { type = NavType.StringType }),
+            ) { entrada ->
+                val codigo = Uri.decode(entrada.arguments?.getString("codigo").orEmpty())
+                RecepcaoConcluidaScreen(
+                    codigoPedido = codigo,
+                    onReceberOutro = {
+                        val voltou = navController.popBackStack(RotasTecnico.RECEBER, inclusive = false)
+                        if (!voltou) {
+                            navController.navigate(RotasTecnico.RECEBER) {
+                                popUpTo(RotasTecnico.RECEPCAO_CONCLUIDA) { inclusive = true }
+                            }
+                        }
+                    },
+                    onVerPedido = { cod ->
+                        navController.navigate(RotasTecnico.detalhePedido(cod)) {
+                            popUpTo(RotasTecnico.RECEPCAO_CONCLUIDA) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
                 )
             }
         }
@@ -180,19 +239,6 @@ fun TecnicoApp(
 private fun TelaProvisoria(titulo: String) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(text = titulo, color = TextSecondary)
-    }
-}
-
-@Composable
-private fun TelaSecundariaProvisoria(
-    titulo: String,
-    onVoltar: () -> Unit,
-) {
-    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
-        HeaderSkip(titulo = titulo, onBackClick = onVoltar)
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text = "$titulo (em desenvolvimento)", color = TextSecondary)
-        }
     }
 }
 
