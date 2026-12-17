@@ -25,6 +25,11 @@ data class Pedido(
     val equipamentos: List<Equipamento>,
     val estado: EstadoPedido,
     val comAjudador: Boolean = false,
+    val responsavelActual: String = solicitante,
+    val departamentoResponsavel: Departamento = departamento,
+    val dataDevolucao: Long? = null,
+    val recebidoPor: String? = null,
+    val problemas: List<Problema> = emptyList(),
 ) {
     /** Só um pedido PENDENTE pode estar atrasado. */
     fun estadoEntrega(agora: Long): EstadoEntrega =
