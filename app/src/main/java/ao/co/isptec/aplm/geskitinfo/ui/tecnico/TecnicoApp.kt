@@ -3,8 +3,10 @@ package ao.co.isptec.aplm.geskitinfo.ui.tecnico
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -24,11 +26,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.inicio.InicioScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.receber.ReceberScreen
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Background
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
 import ao.co.isptec.aplm.geskitinfo.ui.theme.GesKitInfoTheme
@@ -116,7 +121,9 @@ fun TecnicoApp(
         NavHost(
             navController = navController,
             startDestination = DestinoTecnico.INICIO.rota,
-            modifier = Modifier.padding(paddingInterno),
+            modifier = Modifier
+                .padding(paddingInterno)
+                .consumeWindowInsets(paddingInterno),
         ) {
             composable(DestinoTecnico.INICIO.rota) {
                 InicioScreen(
@@ -147,8 +154,21 @@ fun TecnicoApp(
             }
 
             composable(RotasTecnico.RECEBER) {
+                ReceberScreen(
+                    onVoltar = { navController.popBackStack() },
+                    onPedidoSelecionado = { codigo ->
+                        navController.navigate(RotasTecnico.confirmarRecepcao(codigo))
+                    },
+                )
+            }
+
+            composable(
+                route = RotasTecnico.CONFIRMAR_RECEPCAO,
+                arguments = listOf(navArgument("codigo") { type = NavType.StringType }),
+            ) { entrada ->
+                val codigo = entrada.arguments?.getString("codigo").orEmpty()
                 TelaSecundariaProvisoria(
-                    titulo = "Receber equipamento",
+                    titulo = "Confirmar recepção · $codigo",
                     onVoltar = { navController.popBackStack() },
                 )
             }
@@ -168,7 +188,7 @@ private fun TelaSecundariaProvisoria(
     titulo: String,
     onVoltar: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         HeaderSkip(titulo = titulo, onBackClick = onVoltar)
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(text = "$titulo (em desenvolvimento)", color = TextSecondary)

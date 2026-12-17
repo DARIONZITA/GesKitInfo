@@ -28,4 +28,8 @@ enum class DestinoTecnico(
 object RotasTecnico {
     const val NOVO_PEDIDO = "novo_pedido"
     const val RECEBER = "receber"
+    const val CONFIRMAR_RECEPCAO_BASE = "confirmar_recepcao"
+    const val CONFIRMAR_RECEPCAO = "$CONFIRMAR_RECEPCAO_BASE/{codigo}"
+
+    fun confirmarRecepcao(codigo: String): String = "$CONFIRMAR_RECEPCAO_BASE/$codigo"
 }
