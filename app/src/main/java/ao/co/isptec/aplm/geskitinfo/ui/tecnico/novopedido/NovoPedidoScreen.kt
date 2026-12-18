@@ -84,6 +84,7 @@ private val BotaoDesativadoTexto = Color(0xFF757575)
 fun NovoPedidoScreen(
     novoPedidoViewModel: NovoPedidoViewModel = viewModel(),
     onVoltar: () -> Unit = {},
+    onEquipamentoClick: (String) -> Unit = {},
     onPedidoRegistadoVerDetalhe: (String) -> Unit = {},
 ) {
     val uiState by novoPedidoViewModel.uiState.collectAsStateWithLifecycle()
@@ -94,6 +95,7 @@ fun NovoPedidoScreen(
         onSimularLeitura = novoPedidoViewModel::simularLeituraQr,
         onAlternarLanterna = novoPedidoViewModel::alternarLanterna,
         onAbrirManual = novoPedidoViewModel::abrirEntradaManual,
+        onEquipamentoClick = onEquipamentoClick,
         onRemoverEquipamento = novoPedidoViewModel::removerEquipamento,
         onRegistarClick = novoPedidoViewModel::abrirConfirmarRegisto,
     )
@@ -181,6 +183,7 @@ private fun NovoPedidoContent(
     onSimularLeitura: () -> Unit,
     onAlternarLanterna: () -> Unit,
     onAbrirManual: () -> Unit,
+    onEquipamentoClick: (String) -> Unit,
     onRemoverEquipamento: (String) -> Unit,
     onRegistarClick: () -> Unit,
 ) {
@@ -298,6 +301,7 @@ private fun NovoPedidoContent(
                             ) {
                                 LinhaEquipamento(
                                     equipamento = equipamento,
+                                    modifier = Modifier.clickable { onEquipamentoClick(equipamento.codigo) },
                                     acaoDireita = {
                                         IconButton(
                                             onClick = { onRemoverEquipamento(equipamento.codigo) },
@@ -581,6 +585,7 @@ private fun NovoPedidoScreenPreview() {
             onSimularLeitura = {},
             onAlternarLanterna = {},
             onAbrirManual = {},
+            onEquipamentoClick = {},
             onRemoverEquipamento = {},
             onRegistarClick = {},
         )
@@ -607,6 +612,7 @@ private fun NovoPedidoComItensPreview() {
             onSimularLeitura = {},
             onAlternarLanterna = {},
             onAbrirManual = {},
+            onEquipamentoClick = {},
             onRemoverEquipamento = {},
             onRegistarClick = {},
         )

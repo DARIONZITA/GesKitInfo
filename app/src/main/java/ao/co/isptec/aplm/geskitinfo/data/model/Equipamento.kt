@@ -1,7 +1,11 @@
 package ao.co.isptec.aplm.geskitinfo.data.model
 
-enum class CategoriaEquipamento {
-    PROJECTOR, CABO, PORTATIL, OUTRO
+enum class CategoriaEquipamento(val rotulo: String) {
+    PROJECTOR("Projector"),
+    CABO("Cabo"),
+    PORTATIL("Portátil"),
+    PERIFERICO("Periférico"),
+    OUTRO("Outro"),
 }
 
 data class Equipamento(

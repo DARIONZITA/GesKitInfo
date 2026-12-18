@@ -33,6 +33,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.equipamento.DetalheEquipamentoScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.inicio.InicioScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.novopedido.NovoPedidoScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.pedidos.DetalhePedidoScreen
@@ -161,6 +162,9 @@ fun TecnicoApp(
             composable(RotasTecnico.NOVO_PEDIDO) {
                 NovoPedidoScreen(
                     onVoltar = { navController.popBackStack() },
+                    onEquipamentoClick = { codigoEq ->
+                        navController.navigate(RotasTecnico.detalheEquipamento(codigoEq))
+                    },
                     onPedidoRegistadoVerDetalhe = { codigo ->
                         navController.navigate(RotasTecnico.detalhePedido(codigo)) {
                             popUpTo(RotasTecnico.NOVO_PEDIDO) { inclusive = true }
@@ -188,6 +192,11 @@ fun TecnicoApp(
                     onVoltar = { navController.popBackStack() },
                     onReceberClick = { cod ->
                         navController.navigate(RotasTecnico.confirmarRecepcao(cod))
+                    },
+                    onEquipamentoClick = { codigoEq, codigoPed ->
+                        navController.navigate(
+                            RotasTecnico.detalheEquipamento(codigoEq, codigoPed)
+                        )
                     },
                 )
             }
@@ -229,6 +238,26 @@ fun TecnicoApp(
                             launchSingleTop = true
                         }
                     },
+                )
+            }
+
+            composable(
+                route = RotasTecnico.DETALHE_EQUIPAMENTO,
+                arguments = listOf(
+                    navArgument("codigoEquipamento") { type = NavType.StringType },
+                    navArgument("codigoPedido") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                ),
+            ) { entrada ->
+                val codigoEq = Uri.decode(entrada.arguments?.getString("codigoEquipamento").orEmpty())
+                val codigoPed = Uri.decode(entrada.arguments?.getString("codigoPedido").orEmpty())
+                    .ifBlank { null }
+                DetalheEquipamentoScreen(
+                    codigoEquipamento = codigoEq,
+                    codigoPedido = codigoPed,
+                    onVoltar = { navController.popBackStack() },
                 )
             }
         }

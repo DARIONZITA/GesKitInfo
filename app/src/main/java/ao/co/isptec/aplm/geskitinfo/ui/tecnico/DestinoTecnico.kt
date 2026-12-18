@@ -39,6 +39,9 @@ object RotasTecnico {
     private const val RECEPCAO_CONCLUIDA_BASE = "recepcao_concluida"
     const val RECEPCAO_CONCLUIDA = "$RECEPCAO_CONCLUIDA_BASE/{codigo}"
 
+    private const val DETALHE_EQUIPAMENTO_BASE = "detalhe_equipamento"
+    const val DETALHE_EQUIPAMENTO = "$DETALHE_EQUIPAMENTO_BASE/{codigoEquipamento}?pedido={codigoPedido}"
+
     fun detalhePedido(codigo: String): String =
         "$DETALHE_PEDIDO_BASE/${Uri.encode(codigo)}"
 
@@ -47,4 +50,10 @@ object RotasTecnico {
 
     fun recepcaoConcluida(codigo: String): String =
         "$RECEPCAO_CONCLUIDA_BASE/${Uri.encode(codigo)}"
+
+    fun detalheEquipamento(codigoEquipamento: String, codigoPedido: String? = null): String {
+        val eq = Uri.encode(codigoEquipamento)
+        val ped = Uri.encode(codigoPedido.orEmpty())
+        return "$DETALHE_EQUIPAMENTO_BASE/$eq?pedido=$ped"
+    }
 }

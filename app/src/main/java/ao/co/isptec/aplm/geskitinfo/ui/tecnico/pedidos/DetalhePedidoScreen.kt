@@ -2,6 +2,7 @@ package ao.co.isptec.aplm.geskitinfo.ui.tecnico.pedidos
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -68,6 +70,7 @@ fun DetalhePedidoScreen(
     codigoPedido: String,
     onVoltar: () -> Unit = {},
     onReceberClick: (String) -> Unit = {},
+    onEquipamentoClick: (codigoEquipamento: String, codigoPedido: String) -> Unit = { _, _ -> },
 ) {
     val pedidos by RepositorioDemo.pedidos.collectAsStateWithLifecycle()
     val pedido = pedidos.firstOrNull { it.codigo == codigoPedido }
@@ -100,6 +103,7 @@ fun DetalhePedidoScreen(
         agora = System.currentTimeMillis(),
         onVoltar = onVoltar,
         onReceberClick = { onReceberClick(pedido.codigo) },
+        onEquipamentoClick = { codigoEq -> onEquipamentoClick(codigoEq, pedido.codigo) },
     )
 }
 
@@ -109,6 +113,7 @@ private fun DetalhePedidoContent(
     agora: Long,
     onVoltar: () -> Unit,
     onReceberClick: () -> Unit,
+    onEquipamentoClick: (String) -> Unit,
 ) {
     val atrasado = pedido.estadoEntrega(agora) == EstadoEntrega.ATRASADA
     val mostrarReceber = pedido.estado == EstadoPedido.PENDENTE
@@ -276,29 +281,45 @@ private fun DetalhePedidoContent(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                pedido.equipamentos.forEach { eq ->
-                    val problema = pedido.problemas.firstOrNull { it.equipamentoCodigo == eq.codigo }
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, Divider),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color.White,
+                border = BorderStroke(1.dp, Divider),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column {
+                    pedido.equipamentos.forEachIndexed { index, eq ->
+                        val problema = pedido.problemas.firstOrNull { it.equipamentoCodigo == eq.codigo }
+                        Column(
+                            modifier = Modifier.clickable { onEquipamentoClick(eq.codigo) },
+                        ) {
                             LinhaEquipamento(
                                 equipamento = eq,
                                 temProblema = problema != null,
+                                acaoDireita = {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                        contentDescription = "Ver detalhe do equipamento",
+                                        tint = TextSecondary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                },
                             )
                             if (problema != null) {
-                                HorizontalDivider(thickness = 1.dp, color = Divider)
                                 Text(
                                     text = "${problema.tipo.rotulo}: ${problema.descricao.ifBlank { "Sem descrição adicional." }}",
                                     fontSize = 12.sp,
                                     color = Error,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                    modifier = Modifier.padding(
+                                        start = 64.dp,
+                                        end = 14.dp,
+                                        bottom = 10.dp,
+                                    ),
                                 )
                             }
+                        }
+                        if (index < pedido.equipamentos.lastIndex) {
+                            HorizontalDivider(thickness = 1.dp, color = Divider)
                         }
                     }
                 }
@@ -370,6 +391,7 @@ private fun DetalhePedidoScreenPreview() {
             agora = agora,
             onVoltar = {},
             onReceberClick = {},
+            onEquipamentoClick = {},
         )
     }
 }

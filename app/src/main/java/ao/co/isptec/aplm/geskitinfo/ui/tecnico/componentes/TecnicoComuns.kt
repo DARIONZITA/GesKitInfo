@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Cable
 import androidx.compose.material.icons.outlined.DevicesOther
 import androidx.compose.material.icons.outlined.Laptop
+import androidx.compose.material.icons.outlined.Mouse
 import androidx.compose.material.icons.outlined.PresentToAll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -51,6 +52,7 @@ fun iconePorCategoria(categoria: CategoriaEquipamento): ImageVector = when (cate
     CategoriaEquipamento.PROJECTOR -> Icons.Outlined.PresentToAll
     CategoriaEquipamento.CABO -> Icons.Outlined.Cable
     CategoriaEquipamento.PORTATIL -> Icons.Outlined.Laptop
+    CategoriaEquipamento.PERIFERICO -> Icons.Outlined.Mouse
     CategoriaEquipamento.OUTRO -> Icons.Outlined.DevicesOther
 }
 

@@ -34,11 +34,11 @@ object RepositorioDemo {
     private val projectorBenq = Equipamento("EQ-1015", "Projector BenQ MX550", "BQ550-2290", CategoriaEquipamento.PROJECTOR)
     private val caboVga = Equipamento("EQ-1018", "Cabo VGA 5 m", "VGA5-0042", CategoriaEquipamento.CABO)
     private val portatilHp = Equipamento("EQ-1020", "Portátil HP ProBook 450", "HP450-9916", CategoriaEquipamento.PORTATIL)
-    private val rato = Equipamento("EQ-1012", "Rato sem fios Logitech", "LG-M185-5521")
+    private val rato = Equipamento("EQ-1012", "Rato sem fios Logitech", "LG-M185-5521", CategoriaEquipamento.PERIFERICO)
     private val extensao = Equipamento("EQ-1010", "Extensão eléctrica 5 m", "EX5-0310")
     private val adaptador = Equipamento("EQ-1022", "Adaptador USB-C para HDMI", "UC-HD-3388", CategoriaEquipamento.CABO)
-    private val colunas = Equipamento("EQ-1025", "Colunas Logitech Z120", "Z120-7403")
-    private val webcam = Equipamento("EQ-1028", "Câmara web Logitech C920", "C920-1157")
+    private val colunas = Equipamento("EQ-1025", "Colunas Logitech Z120", "Z120-7403", CategoriaEquipamento.PERIFERICO)
+    private val webcam = Equipamento("EQ-1028", "Câmara web Logitech C920", "C920-1157", CategoriaEquipamento.PERIFERICO)
 
     /** Equipamentos livres no DTI (usados para simular a leitura no Novo pedido). */
     val equipamentosDisponiveis: List<Equipamento> = listOf(
@@ -155,6 +155,12 @@ object RepositorioDemo {
 
     fun pedidoPorCodigo(codigo: String): Pedido? =
         _pedidos.value.firstOrNull { it.codigo == codigo }
+
+    fun equipamentoPorCodigo(codigo: String): Equipamento? =
+        equipamentosDisponiveis.firstOrNull { it.codigo == codigo }
+            ?: _pedidos.value.asSequence()
+                .flatMap { it.equipamentos.asSequence() }
+                .firstOrNull { it.codigo == codigo }
 
     fun criarNovoPedido(
         equipamentos: List<Equipamento>,
