@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -42,9 +43,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,6 +81,8 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Warning
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 private val FundoAzulChip = Color(0xFFE3F0FC)
@@ -94,8 +99,20 @@ fun DetalheLocalScreen(
     onVoltar: () -> Unit = {},
 ) {
     val locais by RepositorioDemo.locais.collectAsStateWithLifecycle()
-    val local = locais.firstOrNull { it.id == idLocal }
+    val localActual = locais.firstOrNull { it.id == idLocal }
+    var ultimoLocalValido by remember(idLocal) { mutableStateOf(localActual) }
+    LaunchedEffect(localActual) {
+        if (localActual != null) {
+            ultimoLocalValido = localActual
+        }
+    }
+
     var mostrarConfirmacaoExclusao by remember { mutableStateOf(false) }
+    var aExcluir by remember { mutableStateOf(false) }
+    var excluidoComSucesso by remember { mutableStateOf(false) }
+    val escopo = rememberCoroutineScope()
+
+    val local = localActual ?: if (excluidoComSucesso) ultimoLocalValido else null
 
     if (local == null) {
         Scaffold(
@@ -120,18 +137,27 @@ fun DetalheLocalScreen(
 
     DetalheLocalContent(
         local = local,
-        onVoltar = onVoltar,
-        onExcluirClick = { mostrarConfirmacaoExclusao = true },
+        onVoltar = { if (!aExcluir) onVoltar() },
+        onExcluirClick = { if (!aExcluir) mostrarConfirmacaoExclusao = true },
     )
 
     if (mostrarConfirmacaoExclusao) {
         DialogConfirmarExclusaoLocal(
             local = local,
-            onCancelar = { mostrarConfirmacaoExclusao = false },
+            aExcluir = aExcluir,
+            onCancelar = { if (!aExcluir) mostrarConfirmacaoExclusao = false },
             onConfirmar = {
-                mostrarConfirmacaoExclusao = false
-                RepositorioDemo.removerLocal(local.id)
-                onVoltar()
+                if (!aExcluir) {
+                    escopo.launch {
+                        aExcluir = true
+                        delay(700)
+                        excluidoComSucesso = true
+                        RepositorioDemo.removerLocal(local.id)
+                        aExcluir = false
+                        mostrarConfirmacaoExclusao = false
+                        onVoltar()
+                    }
+                }
             },
         )
     }
@@ -545,10 +571,11 @@ private fun LinhaMetadadoLocal(
 @Composable
 private fun DialogConfirmarExclusaoLocal(
     local: Local,
+    aExcluir: Boolean,
     onCancelar: () -> Unit,
     onConfirmar: () -> Unit,
 ) {
-    Dialog(onDismissRequest = onCancelar) {
+    Dialog(onDismissRequest = { if (!aExcluir) onCancelar() }) {
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = Color.White,
@@ -604,28 +631,48 @@ private fun DialogConfirmarExclusaoLocal(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(onClick = onCancelar) {
+                    TextButton(
+                        onClick = onCancelar,
+                        enabled = !aExcluir,
+                    ) {
                         Text(
                             text = "Cancelar",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Primary,
+                            color = if (aExcluir) TextSecondary else Primary,
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = onConfirmar,
+                        enabled = !aExcluir,
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Error,
                             contentColor = OnPrimary,
+                            disabledContainerColor = Error.copy(alpha = 0.75f),
+                            disabledContentColor = OnPrimary,
                         ),
                     ) {
-                        Text(
-                            text = "Excluir local",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                        if (aExcluir) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                color = OnPrimary,
+                                strokeWidth = 2.dp,
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "A excluir...",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        } else {
+                            Text(
+                                text = "Excluir local",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
                     }
                 }
             }
@@ -664,6 +711,7 @@ private fun DialogExclusaoDtiPreview() {
                     localizacao = Localizacao.Gps(-8.920412, 13.186207, 50),
                     ehDti = true,
                 ),
+                aExcluir = false,
                 onCancelar = {},
                 onConfirmar = {},
             )
