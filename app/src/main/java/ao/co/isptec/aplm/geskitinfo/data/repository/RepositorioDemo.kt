@@ -215,11 +215,42 @@ object RepositorioDemo {
     val locais: StateFlow<List<Local>> = _locais.asStateFlow()
 
     private fun criarLocais(): List<Local> = listOf(
-        Local("loc-1", "DTI · Balcão de atendimento", Localizacao.Gps(-8.920412, 13.186207, 50), ehDti = true),
-        Local("loc-2", "Auditório Principal", Localizacao.Gps(-8.920880, 13.186540, 60)),
-        Local("loc-3", "Biblioteca · Piso 1", Localizacao.Wifi(listOf("ISPTEC-BIB-1", "ISPTEC-BIB-2"))),
-        Local("loc-4", "Edifício B · Sala B204", Localizacao.Gps(-8.920100, 13.185900, 30)),
-        Local("loc-5", "Laboratório de Redes · Edifício C", Localizacao.Wifi(listOf("ISPTEC-LAB-REDES", "ISPTEC-LAB-REDES-5G"))),
+        Local(
+            id = "loc-1",
+            nome = "DTI · Balcão de atendimento",
+            localizacao = Localizacao.Gps(-8.920412, 13.186207, 50),
+            ehDti = true,
+            criadoPor = tecnico.nome,
+            criadoEm = atras(107, 3),
+        ),
+        Local(
+            id = "loc-2",
+            nome = "Auditório Principal",
+            localizacao = Localizacao.Gps(-8.920880, 13.186540, 60),
+            criadoPor = tecnico.nome,
+            criadoEm = atras(95, 5),
+        ),
+        Local(
+            id = "loc-3",
+            nome = "Biblioteca · Piso 1",
+            localizacao = Localizacao.Wifi(listOf("ISPTEC-BIB-1", "ISPTEC-BIB-2")),
+            criadoPor = tecnico.nome,
+            criadoEm = atras(80, 2),
+        ),
+        Local(
+            id = "loc-4",
+            nome = "Edifício B · Sala B204",
+            localizacao = Localizacao.Gps(-8.920100, 13.185900, 30),
+            criadoPor = tecnico.nome,
+            criadoEm = atras(45, 4),
+        ),
+        Local(
+            id = "loc-5",
+            nome = "Laboratório de Redes · Edifício C",
+            localizacao = Localizacao.Wifi(listOf("ISPTEC-LAB-REDES", "ISPTEC-LAB-REDES-5G")),
+            criadoPor = tecnico.nome,
+            criadoEm = atras(21, 1),
+        ),
     )
 
     fun adicionarLocal(local: Local) {

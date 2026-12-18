@@ -16,4 +16,6 @@ data class Local(
     val nome: String,
     val localizacao: Localizacao,
     val ehDti: Boolean = false,   // mostra a etiqueta ★ DTI
+    val criadoPor: String = "Mário Kiala",
+    val criadoEm: Long = 0L,
 )
