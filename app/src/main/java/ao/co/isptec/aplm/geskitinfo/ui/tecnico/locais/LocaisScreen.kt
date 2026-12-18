@@ -3,7 +3,6 @@ package ao.co.isptec.aplm.geskitinfo.ui.tecnico.locais
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,19 +23,14 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -58,38 +52,23 @@ import ao.co.isptec.aplm.geskitinfo.ui.theme.OnPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.Primary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextPrimary
 import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
-import java.util.Locale
 
 private val FundoAzulSuave = Color(0xFFE8F1FA)
 
 @Composable
 fun LocaisScreen(
     locaisViewModel: LocaisViewModel = viewModel(),
-    onLocalClick: ((String) -> Unit)? = null,
+    onLocalClick: (String) -> Unit = {},
     onAdicionarLocalClick: () -> Unit = {},
 ) {
     val uiState by locaisViewModel.uiState.collectAsStateWithLifecycle()
-    var localEmVisualizacao by remember { mutableStateOf<Local?>(null) }
 
     LocaisContent(
         uiState = uiState,
         onPesquisaChange = locaisViewModel::onPesquisaChange,
-        onLocalClick = { local ->
-            if (onLocalClick != null) {
-                onLocalClick(local.id)
-            } else {
-                localEmVisualizacao = local
-            }
-        },
+        onLocalClick = { local -> onLocalClick(local.id) },
         onAdicionarLocalClick = onAdicionarLocalClick,
     )
-
-    localEmVisualizacao?.let { local ->
-        DialogDetalheLocal(
-            local = local,
-            onFechar = { localEmVisualizacao = null },
-        )
-    }
 }
 
 @Composable
@@ -280,89 +259,6 @@ private fun EtiquetaDti() {
             )
         }
     }
-}
-
-@Composable
-private fun DialogDetalheLocal(
-    local: Local,
-    onFechar: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onFechar,
-        containerColor = Color.White,
-        title = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = local.nome,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (local.ehDti) {
-                    EtiquetaDti()
-                }
-            }
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                when (val loc = local.localizacao) {
-                    is Localizacao.Gps -> {
-                        Text(
-                            text = "Tipo: GPS",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = TextPrimary,
-                        )
-                        Text(
-                            text = String.format(
-                                Locale.US,
-                                "Coordenadas: %.6f, %.6f",
-                                loc.latitude,
-                                loc.longitude,
-                            ),
-                            fontSize = 13.sp,
-                            color = TextSecondary,
-                        )
-                        Text(
-                            text = "Raio de deteção: ${loc.raioMetros} m",
-                            fontSize = 13.sp,
-                            color = TextSecondary,
-                        )
-                    }
-
-                    is Localizacao.Wifi -> {
-                        Text(
-                            text = "Tipo: WiFi / Beacon",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = TextPrimary,
-                        )
-                        Text(
-                            text = "Redes registadas (${loc.ids.size}):",
-                            fontSize = 13.sp,
-                            color = TextSecondary,
-                        )
-                        loc.ids.forEach { ssid ->
-                            Text(
-                                text = "• $ssid",
-                                fontSize = 13.sp,
-                                color = TextPrimary,
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onFechar) {
-                Text(text = "Fechar", color = Primary)
-            }
-        },
-    )
 }
 
 private fun subtituloLocal(localizacao: Localizacao): String = when (localizacao) {

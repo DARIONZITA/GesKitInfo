@@ -35,6 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.equipamento.DetalheEquipamentoScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.inicio.InicioScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.locais.DetalheLocalScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.locais.LocaisScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.novopedido.NovoPedidoScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.pedidos.DetalhePedidoScreen
@@ -153,7 +154,11 @@ fun TecnicoApp(
             }
 
             composable(DestinoTecnico.LOCAIS.rota) {
-                LocaisScreen()
+                LocaisScreen(
+                    onLocalClick = { idLocal ->
+                        navController.navigate(RotasTecnico.detalheLocal(idLocal))
+                    },
+                )
             }
 
             composable(DestinoTecnico.PERFIL.rota) {
@@ -258,6 +263,17 @@ fun TecnicoApp(
                 DetalheEquipamentoScreen(
                     codigoEquipamento = codigoEq,
                     codigoPedido = codigoPed,
+                    onVoltar = { navController.popBackStack() },
+                )
+            }
+
+            composable(
+                route = RotasTecnico.DETALHE_LOCAL,
+                arguments = listOf(navArgument("idLocal") { type = NavType.StringType }),
+            ) { entrada ->
+                val idLocal = Uri.decode(entrada.arguments?.getString("idLocal").orEmpty())
+                DetalheLocalScreen(
+                    idLocal = idLocal,
                     onVoltar = { navController.popBackStack() },
                 )
             }

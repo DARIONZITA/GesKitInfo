@@ -42,6 +42,9 @@ object RotasTecnico {
     private const val DETALHE_EQUIPAMENTO_BASE = "detalhe_equipamento"
     const val DETALHE_EQUIPAMENTO = "$DETALHE_EQUIPAMENTO_BASE/{codigoEquipamento}?pedido={codigoPedido}"
 
+    private const val DETALHE_LOCAL_BASE = "detalhe_local"
+    const val DETALHE_LOCAL = "$DETALHE_LOCAL_BASE/{idLocal}"
+
     fun detalhePedido(codigo: String): String =
         "$DETALHE_PEDIDO_BASE/${Uri.encode(codigo)}"
 
@@ -56,4 +59,7 @@ object RotasTecnico {
         val ped = Uri.encode(codigoPedido.orEmpty())
         return "$DETALHE_EQUIPAMENTO_BASE/$eq?pedido=$ped"
     }
+
+    fun detalheLocal(idLocal: String): String =
+        "$DETALHE_LOCAL_BASE/${Uri.encode(idLocal)}"
 }
