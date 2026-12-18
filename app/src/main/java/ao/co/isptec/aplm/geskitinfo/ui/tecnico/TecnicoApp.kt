@@ -2,11 +2,9 @@ package ao.co.isptec.aplm.geskitinfo.ui.tecnico
 
 import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -17,7 +15,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -37,9 +34,11 @@ import ao.co.isptec.aplm.geskitinfo.ui.tecnico.equipamento.DetalheEquipamentoScr
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.inicio.InicioScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.locais.DetalheLocalScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.locais.LocaisScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.locais.RegistarLocalScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.novopedido.NovoPedidoScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.pedidos.DetalhePedidoScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.pedidos.PedidosScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.perfil.PerfilScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.receber.ConfirmarRecepcaoScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.receber.RecepcaoConcluidaScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.receber.ReceberScreen
@@ -158,11 +157,14 @@ fun TecnicoApp(
                     onLocalClick = { idLocal ->
                         navController.navigate(RotasTecnico.detalheLocal(idLocal))
                     },
+                    onAdicionarLocalClick = {
+                        navController.navigate(RotasTecnico.REGISTAR_LOCAL)
+                    },
                 )
             }
 
             composable(DestinoTecnico.PERFIL.rota) {
-                TelaProvisoria("Perfil")
+                PerfilScreen(onLogout = onLogout)
             }
 
             composable(RotasTecnico.NOVO_PEDIDO) {
@@ -277,14 +279,14 @@ fun TecnicoApp(
                     onVoltar = { navController.popBackStack() },
                 )
             }
-        }
-    }
-}
 
-@Composable
-private fun TelaProvisoria(titulo: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = titulo, color = TextSecondary)
+            composable(RotasTecnico.REGISTAR_LOCAL) {
+                RegistarLocalScreen(
+                    onVoltar = { navController.popBackStack() },
+                    onLocalGuardado = { navController.popBackStack() },
+                )
+            }
+        }
     }
 }
 

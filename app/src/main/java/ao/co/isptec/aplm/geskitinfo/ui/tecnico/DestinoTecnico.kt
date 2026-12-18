@@ -29,6 +29,7 @@ enum class DestinoTecnico(
 object RotasTecnico {
     const val NOVO_PEDIDO = "novo_pedido"
     const val RECEBER = "receber"
+    const val REGISTAR_LOCAL = "registar_local"
 
     private const val DETALHE_PEDIDO_BASE = "detalhe_pedido"
     const val DETALHE_PEDIDO = "$DETALHE_PEDIDO_BASE/{codigo}"
