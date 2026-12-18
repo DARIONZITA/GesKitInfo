@@ -35,6 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.equipamento.DetalheEquipamentoScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.inicio.InicioScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.locais.LocaisScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.novopedido.NovoPedidoScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.pedidos.DetalhePedidoScreen
 import ao.co.isptec.aplm.geskitinfo.ui.tecnico.pedidos.PedidosScreen
@@ -152,7 +153,7 @@ fun TecnicoApp(
             }
 
             composable(DestinoTecnico.LOCAIS.rota) {
-                TelaProvisoria("Locais")
+                LocaisScreen()
             }
 
             composable(DestinoTecnico.PERFIL.rota) {
