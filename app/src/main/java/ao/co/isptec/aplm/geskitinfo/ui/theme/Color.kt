@@ -42,3 +42,8 @@ val Error = Color(0xFFC62828)
 
 // Aviso
 val Warning = Color(0xFFF9A825)
+
+// Ajuda (roxo do protótipo)
+val AjudaPurple = Color(0xFF6A5A9A)
+val AjudaPurpleDark = Color(0xFF4A3F72)
+val AjudaPurpleSoft = Color(0xFFEEEAF6)

@@ -4,117 +4,95 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import ao.co.isptec.aplm.geskitinfo.ui.cadastrar.signupScreen
 import ao.co.isptec.aplm.geskitinfo.ui.login.LoginScreen
+import ao.co.isptec.aplm.geskitinfo.ui.main.MainScreen
+import ao.co.isptec.aplm.geskitinfo.ui.permissoes.PermissoesScreen
+import ao.co.isptec.aplm.geskitinfo.ui.tecnico.TecnicoApp
 import ao.co.isptec.aplm.geskitinfo.ui.theme.GesKitInfoTheme
+import ao.co.isptec.aplm.geskitinfo.ui.utls.ToastOverlay
+import ao.co.isptec.aplm.geskitinfo.ui.utls.mostrarToast
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            GesKitInfoTheme {
-                //LoginScreen()
-                GesKitInfoApp()
+            GesKitInfoTheme(darkTheme = false, dynamicColor = false) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    GesKitInfoApp()
+                    ToastOverlay()
+                }
             }
         }
     }
 }
 
 @Composable
-fun GesKitInfoApp()
-{
+fun GesKitInfoApp() {
     val navController = rememberNavController()
+    val contexto = LocalContext.current
 
     NavHost(
         navController = navController,
         startDestination = "login"
-    ){
-        composable("login"){
-            LoginScreen {
-                navController.navigate("register")
-            }
+    ) {
+        composable("login") {
+            LoginScreen(
+                onNavigateToRegister = { navController.navigate("register") },
+                onLoginSuccess = { perfil ->
+                    val tecnico = perfil == "tecnico"
+                    mostrarToast(
+                        contexto,
+                        if (tecnico) "Sessão iniciada como Técnico." else "Sessão iniciada como Solicitante."
+                    )
+                    navController.navigate(if (tecnico) "permissoes" else "main") {
+                        popUpTo("login") { inclusive = true }
+                    }
+                }
+            )
         }
-        composable("register"){
+        composable("permissoes") {
+            PermissoesScreen(
+                onConcluido = {
+                    navController.navigate("tecnico") {
+                        popUpTo("permissoes") { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable("register") {
             signupScreen(
                 onBackClick = { navController.popBackStack() }
             )
         }
-    }
-}
-
-
-@PreviewScreenSizes
-@Composable
-fun GesKitInfoAppHome() {
-
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
-
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            AppDestinations.entries.forEach {
-                item(
-                    icon = {
-                        Icon(
-                            painterResource(it.icon),
-                            contentDescription = it.label
-                        )
-                    },
-                    label = { Text(it.label) },
-                    selected = it == currentDestination,
-                    onClick = { currentDestination = it }
-                )
-            }
-        }
-    ) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding)
+        composable("main") {
+            MainScreen(
+                onLogout = {
+                    mostrarToast(contexto, "Sessão terminada.")
+                    navController.navigate("login") {
+                        popUpTo("main") { inclusive = true }
+                    }
+                }
             )
         }
-    }
-}
-
-enum class AppDestinations(
-    val label: String,
-    val icon: Int,
-) {
-    HOME("Home", R.drawable.ic_home),
-    FAVORITES("Favorites", R.drawable.ic_favorite),
-    PROFILE("Profile", R.drawable.ic_account_box),
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    GesKitInfoTheme {
-        Greeting("Android")
+        composable("tecnico") {
+            TecnicoApp(
+                onLogout = {
+                    mostrarToast(contexto, "Sessão terminada.")
+                    navController.navigate("login") {
+                        popUpTo("tecnico") { inclusive = true }
+                    }
+                }
+            )
+        }
     }
 }
