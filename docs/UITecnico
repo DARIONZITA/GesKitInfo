@@ -1,0 +1,198 @@
+1. Sistema de Estilo e Design Tokens (Global)
+Direção estética:
+
+Interface móvel utilitária, minimalista, moderna e flat, pensada para gestão técnica e operacional rápida em contexto académico/institucional (GesKitInfo 1.0 · DTI/ISPTEC).   
+image_723836.png
++ 1
+
+Elevação muito baixa ou nula: em vez de sombras pesadas, separa elementos com fundos contrastantes suaves, bordas finas de 1 px e linhas divisórias horizontais.   
+image_723836.png
++ 3
+
+Proporção móvel vertical estreita (formato phone portrait, com barra de estado no topo e barra de navegação inferior fixa em ecrãs principais).   
+image_8e812a.png
++ 2
+
+Paleta de cores:
+
+Fundo principal do ecrã: Cinzento-muito-claro neutro (aprox. #F6F7F8 / #F8F9FA).   
+image_723836.png
++ 2
+
+Superfícies de cartões, barras e campos: Branco puro (#FFFFFF).   
+image_723836.png
++ 2
+
+Cor primária / interativa: Azul corporativo/técnico saturado (aprox. #1565C0 / #1967D2) para botões principais, ícones ativos, links e destaques.   
+image_7cb880.png
++ 2
+
+Superfície de seleção / badge informativo azul: Azul-claro suave (aprox. #E8F1FA / #EBF4FC) para segmentos ativos, emblemas (TÉCNICO DO DTI, ★ DTI, GPS, ★ LOCAL DO DTI), pílula ativa do menu inferior e cartões informativos azuis.   
+image_8ca526.png
++ 3
+
+Texto principal: Cinzento-quase-preto (#1F2428 / #202124) para títulos, nomes, valores e ações principais.   
+image_723836.png
++ 2
+
+Texto secundário / rótulos / placeholders: Cinzento médio (#5F6368 / #6B7280) para subtítulos, labels superiores, metadados e placeholders.   
+image_723836.png
++ 2
+
+Bordas e divisórias: Cinzento-claro subtil (aprox. #DADCE0 / #E5E7EB) para contornos de cartões, inputs, seletores e divisores de lista.   
+image_723836.png
++ 2
+
+Aviso / atenção: Fundo amarelo-creme claro (aprox. #FFF8E1 / #FEF9E7) com borda lateral esquerda vertical mais espessa em âmbar/mostarda (#C68B00 / #D97706) e ícone de triângulo com exclamação.   
+image_8ca526.png
++ 2
+
+Estado positivo / permitido: Verde (aprox. #1E8E3E / #2E7D32) para Permitida e NORMAL, e tons de verde-escuro (#0F5132 / #14532D) nos avatares circulares com iniciais (KF, PS, JM).   
+image_8e812a.png
++ 2
+
+Estado negativo / destrutivo / recusado: Vermelho (#C62828 / #D32F2F) para Recusada, contorno/texto de Terminar sessão, pino de mapa e botão sólido Excluir local.   
+Captura de ecrã 2026-12-09 082621.png
++ 1
+
+Avatar do perfil (MK): Círculo castanho-café escuro com letras brancas.   
+Captura de ecrã 2026-12-09 082621.png
+
+Tipografia e hierarquia:
+
+Família sans-serif geométrica/humanista limpa (estilo Roboto / Inter / fonte padrão Android) com tabular figures implícitas ou espaçamento claro em códigos numéricos.   
+image_723836.png
++ 2
+
+Título da Top App Bar: ~18–20 sp, peso SemiBold / Medium, alinhado à esquerda após a seta/ícone ou margem.   
+image_723836.png
++ 2
+
+Rótulos de secção (eyebrows / section headers): Caixa alta (UPPERCASE), tamanho pequeno (~11–12 sp), letter-spacing ligeiramente aberto, peso SemiBold em cinzento médio (ex.: PERMISSÕES, COLEGAS RECENTES, EQUIPAMENTOS).   
+image_8ca526.png
++ 2
+
+Rótulos de campo e valores: Rótulo pequeno (~12–13 sp) em cinzento médio acima do valor em ~14–16 sp Regular ou Medium em cinzento-escuro.   
+image_8d1146.png
++ 2
+
+Botões: Texto em ~14–15 sp, peso SemiBold / Bold, centralizado com ícone alinhado à esquerda ou ao lado do texto.   
+image_7cb880.png
++ 3
+
+Formas, raios de borda e espaçamentos:
+
+Cartões e inputs retangulares: Cantos arredondados moderados (~8–12 dp), borda fina de 1 dp.   
+image_723836.png
++ 2
+
+Campo de pesquisa: Formato pill / totalmente arredondado nas extremidades (~24–28 dp de raio) com lupa à esquerda.   
+image_8ca526.png
++ 1
+
+Botões largos de ação: Cantos arredondados (~8–10 dp), altura confortável (~44–48 dp) e margens laterais de ~16 dp.   
+image_7cb880.png
++ 3
+
+FAB (+): Quadrado com cantos bastante arredondados (~16 dp), preenchimento azul sólido e ícone + branco.   
+Captura de ecrã 2026-12-09 082632.png
+
+Avatares e ícones circulares: Círculos perfeitos (50% / CircleShape).   
+image_8ca526.png
++ 2
+
+Espaçamento vertical: Margens laterais de ~16 dp, espaçamento de ~12–16 dp entre cartões/blocos e padding interno de ~12–16 dp.   
+image_723836.png
++ 3
+
+Iconografia:
+
+Ícones lineares (outlined) finos e uniformes para navegação, campos, permissões e ações (←, >, lupa, câmara, alvo/GPS, Wi-Fi, pino, calendário, utilizador, #, caixa de devolução, caixote do lixo, sair).   
+image_7cb880.png
++ 4
+
+Ícones preenchidos (filled) em emblemas, pinos de mapa e botões de ação principal quando aplicável.   
+image_8d1146.png
++ 2
+
+2. Descrição Detalhada dos 5 Ecrãs (Até ao Menu)
+Ecrã 1 — Perfil (Captura de ecrã 2026-12-09 082621.png)
+Cabeçalho: Barra branca no topo com o título Perfil à esquerda.
+
+Bloco de identidade: Avatar circular castanho-escuro com MK a branco à esquerda; à direita, nome Mário Kiala em destaque, e-mail mario.kiala@isptec.co.ao em cinzento e, logo abaixo, o badge azul-claro TÉCNICO DO DTI com ícone de chave inglesa.
+
+Cartão de dados institucionais: Cartão branco com duas linhas separadas por divisória fina: Departamento (DTI) e Email (mario.kiala@isptec.co.ao), cada uma com ícone cinzento à esquerda.
+
+Secção PERMISSÕES: Cabeçalho em caixa alta cinzento seguido de cartão branco com duas linhas e divisória:
+
+Ícone de câmara + Câmara à esquerda; estado Recusada a vermelho à direita.
+
+Ícone de alvo/localização + Localização à esquerda; estado Permitida a verde à direita.
+
+Ação de saída e rodapé: Botão largo de contorno vermelho com ícone de saída e texto Terminar sessão a vermelho, seguido por GesKitInfo 1.0 · DTI/ISPTEC centrado em cinzento pequeno.
+
+Menu inferior (Bottom Navigation Bar): Barra branca fixa com 5 itens (Novo pedido, Receber, Pedidos, Locais, Perfil), com Perfil ativo (pílula azul-clara em torno do ícone de perfil e rótulo Perfil em destaque).
+
+
+Captura de ecrã 2026-12-09 082621.png
+Ecrã 2 — Locais (Captura de ecrã 2026-12-09 082632.png)
+Cabeçalho e pesquisa: Título Locais no topo; campo de busca pill branco com borda cinzenta, lupa e placeholder Pesquisar local; abaixo, legenda Locais partilhados por todos os técnicos.
+
+Lista de locais: Cartão branco com 5 linhas separadas por divisórias e chevron > à direita:
+
+DTI · Balcão de at... + subtítulo GPS · raio de 50 m, círculo azul-claro com ícone de localização, badge ★ DTI em azul-claro.
+
+Auditório Principal + subtítulo GPS · raio de 60 m, círculo azul-claro com ícone de localização.
+
+Biblioteca · Piso 1 + subtítulo WiFi/Beacon · 2 redes, círculo azul-claro com ícone de Wi-Fi.
+
+Edifício B · Sala B204 + subtítulo GPS · raio de 30 m, círculo azul-claro com ícone de localização.
+
+Laboratório de Redes · Edifí... + subtítulo WiFi/Beacon · 2 redes, círculo azul-claro com ícone de Wi-Fi.
+
+Ações flutuantes e menu: Botão azul quadrado arredondado com + branco no canto inferior direito, sobreposto acima da barra de navegação inferior onde Locais está selecionado.
+
+
+Captura de ecrã 2026-12-09 082632.png
+Ecrã 3 — Registar local (Modo GPS) (Captura de ecrã 2026-12-09 082643.png)
+Cabeçalho: Seta ← à esquerda e título Registar local.
+
+Formulário:
+
+Campo Nome do local com placeholder Ex.: Edifício B · Sala B204.
+
+Seletor Tipo de localização com dois segmentos lado a lado: GPS ativo (fundo azul-claro, borda/texto azul, ícone ✓) e WiFi / Beacon inativo (fundo branco, ícone de Wi-Fi).
+
+Botão largo com contorno azul, ícone de alvo/localização e texto Usar a minha localização actual.
+
+Duas colunas lado a lado: Latitude (-8.920412) e Longitude (13.186207).
+
+Campo Raio (metros) com valor 50 e texto de ajuda abaixo: Entre 10 e 1000 m. Recomendado: 50 m para uma sala.
+
+Rodapé: Botão largo azul sólido Guardar local com ícone na base.
+
+
+Captura de ecrã 2026-12-09 082643.png
+Ecrã 4 — Registar local (Modo WiFi / Beacon) (Captura de ecrã 2026-12-09 082653.png)
+Cabeçalho e campos superiores: Mantém ← e Registar local, Nome do local (Ex.: Edifício B · Sala B204) e Tipo de localização com WiFi / Beacon ativo em azul-claro e GPS inativo à esquerda.
+
+Configuração de redes:
+
+Linha com campo Nome da rede (SSID) (placeholder Ex.: ISPTEC-Staff) à esquerda e botão azul sólido + Adicionar à direita.
+
+Texto Redes detectadas perto de si (toque para adicionar): seguido de 4 chips/botões brancos contornados com ícone de Wi-Fi: ISPTEC-Staff, eduroam, ISPTEC-Guest e DTI-Balcao.
+
+Secção Redes do local (0) com caixa/área vazia exibindo Ainda não adicionou nenhuma rede.
+
+Rodapé: Botão largo azul sólido Guardar local na base.
+
+
+Captura de ecrã 2026-12-09 082653.png
+Ecrã 5 — Detalhe do local (Captura de ecrã 2026-12-09 082710.png)
+Cabeçalho e título: Seta ← e Detalhe do local; abaixo, título DTI · Balcão de atendimento e dois badges azul-claros: GPS (com pino) e ★ LOCAL DO DTI (com estrela).
+
+Caixa de aviso: Cartão amarelo-claro com borda lateral âmbar, ícone de aviso e título Local usado para registar pedidos, seguido de: Os técnicos só podem registar pedidos dentro deste local. Se o excluir, ninguém consegue registar pedidos até ser criado outro.
+
+Mapa e metadados: Bloco visual de mapa esquemático claro com pino vermelho ao centro envolvido por um círculo azul translúcido (representando o raio), seguido por cartão branco com linhas: Latitude, longitude (-8.92035, 13.18612), Raio (50 m), Criado por (Mário Kiala) e Criado em.
+
+Ação destrutiva: Botão largo vermelho sólido na base com ícone de caixote do lixo e texto Excluir local a branco.

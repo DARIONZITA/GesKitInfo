@@ -1,0 +1,310 @@
+Aplicações Móveis
+GesKitInfo
+
+Gestão de Empréstimo de Equipamentos Informáticos
+
+Curso de Engenharia Informática
+Departamento de Engenharias e Tecnologias
+Instituto Superior Politécnico de Tecnologias e Ciências
+
+Trabalho Prático 01 de Dezembro de 2026
+
+Introdução
+O objectivo deste projecto é desenvolver uma aplicação móvel distribuída chamada GesKitInfo,
+que visa fornecer um conjunto de funcionalidades para auxiliar a gestão de empréstimo de
+equipamentos informáticos no ISPTEC.
+O GesKitInfo deve permitir empréstimo, rastreamento e devolução de equipamentos
+informáticos sob a gestão do DTI/ISPTEC. O levantamento de equipamentos e a devolução é
+presencial (nas instalações do ISPTEC afecto ao DTI). A aplicação deve notificar o utilizar
+sempre que percebe que o utente está na instituição e tem pendente de devolução de algum
+equipamento solicitado (se exceder o prazo de devolução é notificar periodicamente mesmo
+fora da instituição). Para o efeito pode usar as coordenadas GPS ou identificadores WiFi da
+instituição como sistema de localização. Para integrar aos serviços do DTI/ISPTEC, o
+GesKitInfo deve oferecer suporte à serviços em uma rede baseada em infraestrutura (por
+exemplo, 4G ou WiFi) e em uma rede sem fio sem infraestrutura (por exemplo, rede ad-hoc
+WiFi Direct).
+Então, a ideia é desenvolver uma aplicação que automatize o processo de pedido e devolução
+de equipamentos informáticos no âmbito de um empréstimo realizado por um funcionário do
+ISPTEC ao DTI/ISPTEC. Por simplicidade o projecto de aplicações móveis tem como foco os
+seguintes serviços:
+• Pedido de equipamento
+• Levantamento de equipamento
+• Rastreio de equipamento
+• Devolução de equipamento
+A plataforma de destino do GesKitInfo é o Android versão >= 4.0. O WiFi Direct será usado
+para comunicação sem fio.
+Este projecto dará aos estudantes a oportunidade de adquirir diversas habilidades na área da
+computação móvel, a saber: (a) projectar uma aplicação móvel com base em uma lista de
+requisitos, (b) implementar uma aplicação Android, (c) gerir redes sem fio móveis com base em
+WiFi-Direct, (d) lidar com replicação de estado e consistência em redes sem fio móveis, (e)
+
+Aplicações Móveis
+Ano lectivo 2026-27, DET – ISPTEC
+joao.costa@isptec.co.ao
+
+Página 2 de 7
+desenvolver técnicas adaptativas para melhorar a utilização de recursos, disponibilidade de
+dados e desempenho, e (f) desenvolver mecanismos de segurança para aplicações móveis.
+2. Especificação
+2.1. Funcionalidade de Base
+GesKitInfo é uma aplicação móvel que permite que os utilizadores realizem pedido,
+levantamento, repasse de pedido e devolução de equipamento no DTI/ISPTEC. Os utilizadores
+podem: i) emprestar equipamento(s), ii) levantar o equipamento com base na localização, iii)
+repassar o equipamento a novo solicitante e iv) devolver equipamento.
+2.1.1. Arquitectura e Funções
+A arquitectura básica do GesKitInfo depende de um servidor central e de uma aplicação móvel
+cliente. O servidor central é acessível pela Internet e é responsável por gerir o estado do
+sistema. O cliente é uma aplicação móvel Android que os utilizadores instalam e executam em
+seus dispositivos e permite que os utilizadores executem as seguintes funções:
+F1. Registar utilizador
+F2. Log in/out
+F3. Emprestar/devolver equipamento(s)
+F4. Lembretes de devolução
+F5. Repasse de pedido
+F6. Lista de pedidos
+F7. Ver Detalhes de pedido
+F8. Registar/Listar/Ver detalhes de local
+A funcionalidade registar utilizador (F1) permite que os utilizadores criem uma nova conta de
+utilizador no sistema; o utilizador deve inserir um nome de utilizador (email institucional), área
+(selecciona o departamento em que está afecto) e uma palavra-passe. O cliente então contacta
+ao servidor GesKitInfo, que deve garantir que o novo nome de utilizador seja exclusivo. Se a
+operação for bem-sucedida, o utilizador pode então efectuar login e iniciar uma nova sessão no
+cliente. Em alternativa, o utilizador pode registar-se através do serviço Google Credential
+Manager.
+Para executar funções úteis no GesKitInfo, o utilizador deve efectuar login (F2) no sistema com
+suas credenciais de conta (nome de utilizador e a palavra-passe), que devem ser validadas pelo
+servidor. Se forem válidas, o servidor deve gerar um novo ID de sessão, manter um registo
+interno associando esse ID de sessão ao nome de utilizador e retornar o novo ID de sessão ao
+cliente móvel. No entanto, se as credenciais forem inválidas, o servidor deve retornar um erro.
+Somente os utilizadores com IDs de sessão válidos poderão executar funções adicionais (F2-
+F8). A função de logout (F2) encerra a sessão actual.
+Depois que uma sessão estiver activa, os utilizadores podem emprestar equipamentos.
+O processo de empréstimo de equipamento (F3) ocorre em duas fases: (1) registado do pedido
+pelo técnico e (2) levantamento pelo solicitante (que pode ser o próprio técnico ou um
+
+Aplicações Móveis
+Ano lectivo 2026-27, DET – ISPTEC
+joao.costa@isptec.co.ao
+
+Página 3 de 7
+funcionário do ISPTEC). Na primeira fase, o técnico do DTI regista o pedido enquanto atende
+um determinado solicitante1
+no DTI
+2
+.
+
+O técnico do DTI selecciona os equipamentos em função do pedido verbal, e presencial, feito
+pelo solicitante. Para seleccionar os equipamentos o técnico faz a leitura do código de
+identificação do equipamento (presente em cada equipamento), o código pode ser numérico ou
+QR. Esse processo deve permitir adicionar, remover ou ver detalhes de equipamentos de uma
+lista. Após compor o pedido do solicitante, o técnico pode registar o levantamento (acção que
+deve gerar o código de identificação do pedido).
+O técnico do DTI deve apresentar o código ao solicitante para leitura (pela introdução manual
+do número do pedido ou pela leitura do QR-code do pedido). Nesta etapa deve ser ainda
+possível retroceder para adicionar mais equipamentos, cancelar o pedido ou o técnico levantar
+os equipamentos em seu próprio nome (o técnico realiza empréstimo3
+
+), desde que o pedido não
+
+tenha registo de levantamento.
+Para levantamento, o solicitante deve realizar a leitura do código do pedido apresentado pelo
+técnico. Para leitura bem-sucedida, a aplicação deve apresentar o pedido (lista dos
+equipamentos solicitados). O solicitante, além de visualizar a lista dos equipamentos, pode
+visualizar detalhes de cada equipamento da lista. Ao visualizar detalhes do equipamento pode
+relatar problema (seleccionar o tipo de problema e adicionar uma descrição do problema
+detectado no equipamento pelo solicitante). Pode cancelar o pedido ou confirmar o
+levantamento4
+
+. Ao confirmar o levantamento, a aplicação móvel apresenta uma mensagem
+contendo a mensagem de operação realizada com sucesso, código do pedido (referência do
+pedido), data/hora de devolução, local de devolução, técnico do DTI que forneceu os
+equipamentos solicitados e uma nota de cuidados a ter com os equipamentos emprestados.
+Para o técnico, após confirmação de levantamento, recebe um comprovativo de levantamento
+contendo uma mensagem de sucesso, nome do solicitante, departamento afecto, código do
+pedido (referência do pedido) e data/hora de levantamento.
+A devolução dos equipamentos também é um acto presencial. O solicitante deve se dirigir ao
+DTI para devolução do equipamento, selecionar o pedido da lista de pedidos (histórico de
+pedidos) e activar a funcionalidade devolver. A funcionalidade devolver apenas disponibilizar o
+código do pedido para leitura. O técnico, por sua vez, seleciona a funcionalidade receber
+equipamento e faz a leitura do código do pedido apresentado presencialmente pelo solicitante
+no seu dispositivo (pela introdução manual do número do pedido ou pela leitura do QR-code do
+pedido), o técnico visualiza os detalhes do pedido para confirmação dos equipamentos
+apresentados pelo solicitante (no mínimo, além dos equipamentos, deve apresentar o nome do
+solicitante, departamento afecto, data/hora do pedido, estado do entrega – que pode ser
+NORMAL ou ATRASADA), pode relatar problema (seleccionar o tipo de problema e
+
+1 O solicitante é um funcionário afecto a um departamento do ISPTEC.
+2 A localização do DTI deve ser previamente registado no servidor central e partilhada pelos clientes, que devem
+garantir que essa operação seja realizada dentro do raio definido.
+3 O pedido de empréstimo por perfil (solicitante ou técnico solicitante) deve ser configurável no servidor central.
+4 A confirmação significa que o solicitação recebeu os equipamentos solicitados e o sistema deve registar o acto de
+responsabilidade.
+
+Aplicações Móveis
+Ano lectivo 2026-27, DET – ISPTEC
+joao.costa@isptec.co.ao
+
+Página 4 de 7
+adicionar uma descrição do problema detectado no equipamento) e pode registar recepção dos
+equipamentos, que culmina com a mensagem “Recepção realizada com sucesso.”.
+A aplicação deve apresentar o histórico de pedidos (F6) realizados pelo solicitante (pelo menos,
+os itens da lista devem apresentar os seguintes dados: data do pedido, código do pedido e
+estado do pedido). O pedido pode estar em um dos seguintes estados: PENDENTE,
+DEVOLVIDO, REPASSADO ou ARQUIVADO. O estado PENDENTE significa que o
+solicitante está responsável pelos equipamentos, DEVOLVIDO significa que o solicitante fez a
+devolução dos equipamentos ao DTI, REPASSADO significa que o solicitante passou a
+responsabilidade de devolução a um determinado funcionário e, finalmente, o estado
+ARQUIVADO que significa que o pedido repassado já foi devolvido ao DTI. Deve ser possível
+visualizar os detalhes do pedido (F7), nomeadamente a data/hora do pedido, técnico que
+registou o pedido, equipamentos solicitados, data de devolução ou do repasse do pedido e quem
+recebeu e estado do pedido.
+Os locais são especificados pelos técnicos do DTI (F8) e enviados ao servidor, que mantém
+uma lista global de todos os locais existentes. Os técnicos podem inserir livremente novos
+locais no sistema ou excluir os existentes. Eles também podem listar os locais existentes,
+mesmo que tenham sido inseridos por outros técnicos. Os utilizadores também podem excluir
+os locais que foram criados por outros técnicos. O nome de um local é apenas uma sequência
+de caracteres. Na versão básica, suponha que os locais sejam especificados correctamente e não
+se refiram a coordenadas físicas enganosas.
+Um local é uma tupla que associa um nome legível por humanos (áreas do ISPTEC) a um
+conjunto de um conjunto geográfico. Coordenadas podem ser expressas em dois formatos
+possíveis: GPS ou IDs de WiFi. No GPS, uma localização é definida pela latitude e longitude
+de um determinado ponto e um raio em metros ao redor desse ponto, por exemplo, a
+localização “Sala dos Professores“ => [38.7343829, -9.1403882, 20m] representa uma área
+circular ao redor de um ponto caracterizado por latitude e longitude (primeiro e segundo
+campos da tupla) e raio de 20 metros; qualquer dispositivo posicionado dentro desse círculo
+será considerado como localizado na “Sala dos Professores”.
+Coordenadas geográficas também podem ser expressas como uma lista de IDs de WiFi, o que
+significa que se um dispositivo for capaz de detectar um sinal de WiFi de qualquer um dos IDs
+de WiFi na lista, o GesKitInfo reconhecerá esse dispositivo como estando posicionado naquele
+local. Este ID pode ser o SSID de um roteador WiFi real ou (conjunto de roteadores WiFi), ou
+pode ser o SSID de um conhecido beacon BLE (Bluetooth Low Energy) colocado
+deliberadamente em algum lugar público para fins de lembretes (por exemplo, “Estacionamento
+dos Professores e Convidados”).
+A aplicação deve recordar o solicitante de devolver o equipamento (F4) enquanto estiver na
+instituição (qualquer local registado pelos técnicos do DTI) e o estado de entrega/devolução for
+normal meios de notificações. Para estado de entrega/devolução ATRASADA, a aplicação
+deve recordar o solicitante em momentos oportunos, em qualquer local por meio de
+notificações e emails bem como notificar DTI da situação (via email do DTI). No email
+enviado ao DTI deve conter os detalhes do pedido.
+
+Aplicações Móveis
+Ano lectivo 2026-27, DET – ISPTEC
+joao.costa@isptec.co.ao
+
+Página 5 de 7
+Para a funcionalidade de repasse de pedido (F5), o solicitante que fez o pedido no DTI passa a
+desempenhar o papel de Passante e o funcionário que recebe o equipamento desempenha agora
+o papel de solicitante. Permite delegar a responsabilidade de devolver os equipamentos a um
+determinado funcionário do ISPTEC. Essa funcionalidade pode ser realizada em modo offline,
+sem a intervenção do servidor central, com recurso a WiFi-Direct (ou outra tecnologia de redes
+pessoais sem-fios, como Bluetooth). Ou em modo on-line com a mediação do servidor central.
+Para tal, o Passante selecciona o pedido e activa a funcionalidade repassar, selecciona o modo
+de entrega (nessa etapa para o modo offline, requer a configuração da rede) e gera o código de
+repasse vinculado ao pedido (que deve associar também data/hora e local). O código gerado
+deve ser lido pelo Solicitante, após activar a funcionalidade levantar os equipamentos. Após a
+leitura, a aplicação deve apresentar o pedido para confirmação do solicitante (verificar se os
+equipamentos recebidos são exactamente os solicitados) e, caso esteja em conformidade, o
+solicitante confirma o levantamento. Ambos intervenientes podem cancelar a operação antes da
+confirmação do levantamento.
+2.2. Funcionalidades Avançadas
+Além das funcionalidades básicas, os estudantes também devem implementar duas
+funcionalidades avançadas (para obter a classificação total, ou seja, 20 pontos), conforme
+descrito a seguir:
+Roteamento de retransmissão. Esse recurso visa acelerar a devolução no cenário de
+indisponibilidade de mobilidade, contando com colegas para ajudar a devolver o equipamento
+em seu nome, este chamamos de Ajudador. Suponha, para simplificar, que só pode delegar um
+funcionário/colega por pedido em um dado instante e esse, por sua vez, pode devolver ao DTI
+em nome do solicitante ou devolver novamente ao solicitante, no caso de não conseguir
+devolver ao DTI. Portanto, a solução deve ser capaz de suportar várias Ajudadores, mas cada
+Ajudador só pode devolver ao DTI ou ao solicitante (não pode pedir ajuda).
+Observe que a responsabilidade sobre os equipamentos ainda é do solicitante, por isso a
+aplicação deve rastrear todos esses eventos.
+Segurança. Na configuração de linha de base, a segurança está ausente. Os estudantes são
+convidados a aprimorar a segurança do sistema em termos de atingir as seguintes metas de
+segurança: (1) garantir que a comunicação entre clientes e servidor seja segura contra um
+adversário com a capacidade de espionar a rede, modificar os pacotes trocados, suprimir
+pacotes ou introduzir novos pacotes e (2) garantir não-repúdio de pedido, levantamento, repasse
+ou ajuda de devolução de equipamento.
+3. Implementação
+A plataforma de destino para o GesKitInfo é o Android e o código-fonte da aplicação móvel
+deve ser escrito em Java ou Kotlin. Os estudantes podem usar APIs do Android livremente. No
+entanto, bibliotecas de terceiros não são permitidas, a menos que sejam explicitamente
+aprovadas pelo corpo docente. O servidor central deve ser implementado como uma aplicação
+Java/Kotlin autônomo.
+Infelizmente, não é possível fornecer dispositivos Android reais e adesivos de beacon BLE para
+testar o projecto. Portanto, o projecto deve ser testado em um testbed de emulação baseado em
+software, que compreende o emulador Android nativo e o emulador Termite Wifi Direct. Este
+
+Aplicações Móveis
+Ano lectivo 2026-27, DET – ISPTEC
+joao.costa@isptec.co.ao
+
+Página 6 de 7
+testbed permitirá que emule: 1) dispositivos dos utilizadores a executar a aplicação móvel, 2)
+comunicação entre dispositivos, 3) sinalização de beacon, 4) rastreamento por GPS e 5)
+comunicação com o servidor GesKitInfo. O testbed pode ser configurado em um único
+computador. Este computador também pode ser usado para hospedar o servidor GesKitInfo.
+O emulador Android vem nativamente com o Android SDK e fornece suporte para GPS e
+conectividade com a Internet. No entanto, não emula as APIs WiFi Direct e Bluetooth.
+O Termite é um emulador de rede WiFi Direct. O Termite pode emular uma rede sem fio de
+nós virtuais que se movem ao longo do tempo e são capazes de interagir oportunisticamente
+sempre que estiverem localizados em um alcance próximo. Os nós virtuais consistem em
+instâncias do emulador Android a executar a aplicação de teste. O desenvolvedor é responsável
+por especificar a topologia e a dinâmica da rede virtual.
+No contexto do GesKitInfo, o Termite deve ser usado para emular a comunicação WiFi Direct
+entre os dispositivos dos utilizadores e a sinalização/detecção de beacons BLE. Como os
+beacons BLE usam Bluetooth para anunciar sua localização, não podem ser simulados
+directamente pelo Termite. Portanto, para simplificar, os beacons BLE devem ser simulados
+como nós WiFi Direct normais que são usados exclusivamente para transmitir um identificador
+de rede para os dispositivos próximos. O Termite será disponibilizado em breve.
+A interface a ser disponibilizada pela aplicação GesKitInfo deve ser simples e, ao mesmo
+tempo, completa, ou seja, mostrar de forma clara todas as funcionalidades suportadas.
+4. Etapas de Desenvolvimento
+Recomendamos que desenvolva o projecto em cinco etapas:
+1. Desenho da GUI: estude os requisitos do projecto e projecte a interface gráfica do utilizador
+da sua aplicação. Crie um wireframe de actividade da aplicação.
+2. Implementação da GUI: implemente todos os componentes gráficos da sua aplicação,
+incluindo a navegação entre as telas. Neste ponto, não se preocupe com a rede. Use dados
+codificados para simular a interação com o servidor ou beacons. Certifique-se de projectar sua
+aplicação de forma modular.
+3. Comunicação com o servidor: implemente o servidor central e estenda a aplicação móvel para
+se comunicar com o servidor.
+4. Comunicação WiFi Direct: conclua a funcionalidade básica do projecto implementando a
+comunicação WiFi Direct. Precisa apenas usar o Termite neste ponto.
+5. Funcionalidades avançadas: implemente funcionalidades avançadas sobre segurança e
+robustez.
+5. Processo de classificação e Entregas
+Os projectos serão avaliados com base em várias dimensões. Os pontos mais importantes são:
+funcionalidades básicas e avançadas implementadas, modularidade da implementação,
+qualidade técnica de algoritmos, protocolos e decisões de eficiência de funcionalidades.
+Também avaliaremos a responsividade e a intuitividade da interface da aplicação. No entanto, a
+estética da GUI não será considerada. Portanto, como dito acima, mantenha a GUI o mais
+simples possível, ao mesmo tempo em que fornece as informações necessárias
+
+Aplicações Móveis
+Ano lectivo 2026-27, DET – ISPTEC
+joao.costa@isptec.co.ao
+
+Página 7 de 7
+
+Existem quatro marcos importantes do projecto:
+1. 08/12/2026: Apresentação da GUI – apresentação da GUI implementada do GesKitInfo e um
+relatório contento a descrição das opções de desenho e de implementação adoptada pelo
+grupo.
+2. 15/12/2026: Entrega da versão intermédia – um protótipo funcional do GesKitInfo e um
+relatório da versão intermédia.
+3. 05/01/2027: Apresentação do progresso do projecto (parcialmente implementada) – um
+protótipo funcional do GesKitInfo e um relatório (comunicação WiFi-Direct e a funcionalidade
+de repasse implementada).
+4. 12/01/2027: Entrega da versão final do projecto – um protótipo totalmente funcional do
+GesKitInfo e um relatório final.
+• Cada Entrega:
+o Demonstração do projecto – Cada grupo terá, no máximo, 15 minutos para apresentar
+os protótipos desenvolvidos. Cada grupo deve preparar um conjunto de testes para a
+demonstração. Esses testes devem ser cuidadosamente preparados para mostrar a
+funcionalidade da aplicação.
+o Discussão do projecto – A discussão levará, no máximo, 15 minutos por grupo. A nota
+final atribuída a cada estudante também dependerá de seu desempenho na discussão
+oral (além do projecto em si) e pode variar dentro de cada grupo.
+
+Bom trabalho!

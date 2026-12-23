@@ -34,13 +34,14 @@ Utilizadores da aplicação (solicitantes e técnicos).
 
 | Campo               | Tipo    | Restrições | Descrição |
 |---------------------|---------|------------|-----------|
-| id                  | INTEGER | PK         | Identificador |
+| id                  | UUID/TEXT | PK       | Identificador (alinhado com Supabase Auth) |
 | nome                | TEXT    | NOT NULL   | Nome completo |
 | email               | TEXT    | NOT NULL, UNIQUE | Email institucional |
-| senha_hash          | TEXT    | NULL       | Hash da palavra-passe (mock nesta fase) |
 | departamento_codigo | TEXT    | FK -> departamentos.codigo | Departamento do utilizador |
-| perfil              | TEXT    | NOT NULL   | `SOLICITANTE` ou `TECNICO` |
+| perfil              | TEXT    | NOT NULL   | `SOLICITANTE` ou `TECNICO`, atribuído pelo servidor |
 | google              | BOOLEAN | DEFAULT 0  | Conta vinculada ao Google |
+
+> As credenciais ficam no Supabase Auth; esta tabela não guarda `senha_hash`. O cliente não escolhe o perfil no registo.
 
 ### 3. `equipamentos`
 Equipamentos do DTI que podem ser emprestados.
@@ -61,12 +62,12 @@ Pedido de empréstimo registado pelo técnico.
 | Campo               | Tipo     | Restrições | Descrição |
 |---------------------|----------|------------|-----------|
 | id                  | TEXT     | PK         | Número do pedido (8 dígitos, ex.: `30561842`) |
-| status              | TEXT     | NOT NULL   | `AGUARDA`, `PENDENTE`, `DEVOLVIDO`, `ARQUIVADO`, `CANCELADO` |
+| status              | TEXT     | NOT NULL   | `AGUARDA`, `PENDENTE`, `DEVOLVIDO`, `REPASSADO`, `ARQUIVADO`, `CANCELADO` |
 | criado_em           | DATETIME | NOT NULL   | Data/hora de registo |
-| tecnico_id          | INTEGER  | FK -> usuarios.id | Técnico que registou |
+| tecnico_id          | UUID/TEXT | FK -> usuarios.id | Técnico que registou |
 | prazo_devolucao_em  | DATETIME | NULL       | Prazo para devolução |
 | devolvido_em        | DATETIME | NULL       | Data/hora da devolução |
-| recebido_por_id     | INTEGER  | FK -> usuarios.id, NULL | Técnico que recebeu a devolução |
+| recebido_por_id     | UUID/TEXT | FK -> usuarios.id, NULL | Técnico que recebeu a devolução |
 | cancelado_em        | DATETIME | NULL       | Data/hora do cancelamento |
 | sync_pendente       | BOOLEAN  | DEFAULT 0  | Repasse offline pendente de sincronização |
 
@@ -74,7 +75,8 @@ Pedido de empréstimo registado pelo técnico.
 - `AGUARDA` — pedido registado, aguarda levantamento no balcão.
 - `PENDENTE` — equipamento(s) sob responsabilidade de alguém.
 - `DEVOLVIDO` — devolvido ao DTI.
-- `ARQUIVADO` — concluído/arquivado.
+- `REPASSADO` — responsabilidade transferida para novo solicitante.
+- `ARQUIVADO` — pedido repassado já devolvido ao DTI.
 - `CANCELADO` — cancelado pelo técnico.
 
 > **Etiqueta visual (não é status):** `COM AJUDADOR` — mostrada quando existe uma ajuda de devolução ativa/aceite para o pedido. O `status` do pedido permanece `PENDENTE` até devolução ao DTI. Cor sugerida: texto `#6A5A9A` / fundo `#EEEAF6` (sempre com texto).
@@ -99,7 +101,7 @@ Problema reportado sobre um item de um pedido.
 | pedido_item_id   | INTEGER  | FK -> pedido_itens.id, NOT NULL, UNIQUE | Item reportado (0..1 por item) |
 | tipo             | TEXT     | NOT NULL   | Tipo do problema |
 | descricao        | TEXT     | NOT NULL   | Descrição (mín. 10 caracteres na UI) |
-| reportado_por_id | INTEGER  | FK -> usuarios.id | Quem reportou |
+| reportado_por_id | UUID/TEXT | FK -> usuarios.id | Quem reportou |
 | reportado_em     | DATETIME | NOT NULL   | Data/hora do reporte |
 
 **Tipos de problema:** Dano físico, Não liga, Ecrã danificado, Bateria fraca, Peça ou acessório em falta, Outro.
@@ -111,7 +113,7 @@ Cadeia de responsabilidade (histórico de quem deteve o pedido).
 |---------------------|----------|------------|-----------|
 | id                  | INTEGER  | PK         | Identificador |
 | pedido_id           | TEXT     | FK -> pedidos.id, NOT NULL | Pedido |
-| usuario_id          | INTEGER  | FK -> usuarios.id, NULL | Utilizador (referência) |
+| usuario_id          | UUID/TEXT | FK -> usuarios.id, NULL | Utilizador (referência) |
 | nome                | TEXT     | NOT NULL   | Nome (snapshot no momento) |
 | departamento_codigo | TEXT     | NOT NULL   | Departamento (snapshot) |
 | data_hora           | DATETIME | NOT NULL   | Quando recebeu/assumiu |
@@ -132,8 +134,8 @@ Pedido de ajuda para devolver um pedido PENDENTE (solicitante pede a um colega).
 |------------------------|----------|------------|-----------|
 | id                     | INTEGER  | PK         | Identificador |
 | pedido_id              | TEXT     | FK -> pedidos.id, NOT NULL | Pedido alvo |
-| solicitante_id         | INTEGER  | FK -> usuarios.id, NOT NULL | Quem pediu ajuda (responsável) |
-| ajudador_id            | INTEGER  | FK -> usuarios.id, NOT NULL | Colega escolhido para ajudar |
+| solicitante_id         | UUID/TEXT | FK -> usuarios.id, NOT NULL | Quem pediu ajuda (responsável) |
+| ajudador_id            | UUID/TEXT | FK -> usuarios.id, NOT NULL | Colega escolhido para ajudar |
 | status                 | TEXT     | NOT NULL   | Estado da ajuda |
 | metodo                 | TEXT     | NOT NULL   | `ONLINE` ou `OFFLINE` |
 | criado_em              | DATETIME | NOT NULL   | Pedido enviado |
@@ -166,7 +168,7 @@ Linha do tempo / eventos de acompanhamento da ajuda.
 | ajuda_id   | INTEGER  | FK -> ajudas_devolucao.id, NOT NULL | Ajuda |
 | tipo       | TEXT     | NOT NULL   | Tipo de evento |
 | data_hora  | DATETIME | NOT NULL   | Quando ocorreu |
-| ator_id    | INTEGER  | FK -> usuarios.id, NULL | Quem originou o evento |
+| ator_id    | UUID/TEXT | FK -> usuarios.id, NULL | Quem originou o evento |
 | descricao  | TEXT     | NULL       | Texto opcional |
 
 **Tipos de evento:** `PEDIDO_ENVIADO`, `ACEITE`, `ENTREGUE_AO_AJUDADOR`, `DEVOLVIDO_AO_DTI`, `DEVOLVIDO_AO_SOLICITANTE`, `RECUSADO`, `CANCELADO`.
@@ -182,7 +184,7 @@ Locais registados para validação de presença (GPS/Wi‑Fi).
 | latitude      | REAL     | NULL       | Latitude (GPS) |
 | longitude     | REAL     | NULL       | Longitude (GPS) |
 | raio_m        | REAL     | NULL       | Raio em metros (GPS) |
-| criado_por_id | INTEGER  | FK -> usuarios.id | Técnico que registou |
+| criado_por_id | UUID/TEXT | FK -> usuarios.id | Técnico que registou |
 | criado_em     | DATETIME | NOT NULL   | Data/hora |
 | is_dti        | BOOLEAN  | DEFAULT 0  | Se é o local do balcão DTI |
 
@@ -222,7 +224,7 @@ Lista de redes Wi‑Fi associadas a um local.
 ## Enums (referência)
 
 - **Perfil:** `SOLICITANTE`, `TECNICO`
-- **PedidoStatus:** `AGUARDA`, `PENDENTE`, `DEVOLVIDO`, `ARQUIVADO`, `CANCELADO`
+- **PedidoStatus:** `AGUARDA`, `PENDENTE`, `DEVOLVIDO`, `REPASSADO`, `ARQUIVADO`, `CANCELADO`
 - **ViaCustodia:** `LEVANTAMENTO_BALCAO`, `REPASS_ONLINE`, `REPASS_OFFLINE`
 - **AjudaStatus:** `AGUARDANDO`, `ACEITE`, `RECUSADO`, `CANCELADO`, `DEVOLVIDO_DTI`, `DEVOLVIDO_SOLICITANTE`
 - **AjudaMetodo:** `ONLINE`, `OFFLINE`
