@@ -6,5 +6,6 @@ data class LoginUiState(
     val passwordVisible: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val perfil: String = "solicitante"
-)
+    val successMessage: String? = null,
+    val perfil: String = "solicitante",
+)

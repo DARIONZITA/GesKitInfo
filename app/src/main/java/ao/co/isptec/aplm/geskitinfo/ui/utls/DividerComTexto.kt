@@ -11,14 +11,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import ao.co.isptec.aplm.geskitinfo.ui.theme.Divider
+import androidx.compose.ui.unit.sp
+import ao.co.isptec.aplm.geskitinfo.ui.theme.TextSecondary
 
 @Composable
 fun DividerComTexto(
     texto: String,
     modifier: Modifier = Modifier,
     thickness: Dp = DividerDefaults.Thickness,
-    color: Color = DividerDefaults.color
+    color: Color = DividerDefaults.color,
+    textColor: Color = TextSecondary
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -31,8 +33,9 @@ fun DividerComTexto(
         )
         Text(
             text = texto,
-            modifier = Modifier.padding(horizontal = 8.dp),
-            color = color
+            modifier = Modifier.padding(horizontal = 12.dp),
+            color = textColor,
+            fontSize = 13.sp
         )
         HorizontalDivider(
             modifier = Modifier.weight(1f),
